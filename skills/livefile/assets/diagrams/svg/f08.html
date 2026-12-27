@@ -1,0 +1,16 @@
+<!-- Source template. Replace its content, title and description before reuse. -->
+<!-- Generator-backed alternative is available for architecture, learning-loop and tensor-lineage. -->
+<svg aria-labelledby="a8-title a8-desc" class="svg" role="img" viewbox="0 0 1200 650" xmlns="http://www.w3.org/2000/svg"><title id="a8-title">带依赖与退出条件的实施路线图</title><desc id="a8-desc">八周示例路线中，契约和基线先开始，恢复机制依赖契约，影子运行依赖恢复与评测集，灰度在评审里程碑之后开始。周数是虚构演示，不是进度承诺。</desc><defs><marker id="a8-arrow" markerheight="7" markerwidth="7" orient="auto" refx="9" refy="5" viewbox="0 0 10 10"><path d="M0 0L10 5L0 10Z" fill="#b5633e"></path></marker></defs>
+<text class="st" x="28" y="38">先定义完成，再安排开始</text><text class="s o" x="28" y="62">周数与长度均为排版权式示例，不是实际计划或工期承诺。</text>
+<g class="s m" text-anchor="middle"><text x="344" y="99">W1</text><text x="454" y="99">W2</text><text x="564" y="99">W3</text><text x="674" y="99">W4</text><text x="784" y="99">W5</text><text x="894" y="99">W6</text><text x="1004" y="99">W7</text><text x="1114" y="99">W8</text></g>
+<g class="guide"><path d="M289 116V526M399 116V526M509 116V526M619 116V526M729 116V526M839 116V526M949 116V526M1059 116V526M1169 116V526"></path></g>
+<g class="h"><text x="35" y="161">任务契约</text><text x="35" y="221">离线基线</text><text x="35" y="281">状态与恢复</text><text x="35" y="341">切片评测集</text><text x="35" y="401">影子运行</text><text x="35" y="461">受控灰度</text></g>
+<g class="s m"><text x="35" y="182">owner / scope / stop</text><text x="35" y="242">固定输入与对照</text><text x="35" y="302">幂等 / 重放 / 回滚</text><text x="35" y="362">覆盖真实失败类型</text><text x="35" y="422">只观察，不执行副作用</text><text x="35" y="482">小流量 + 明确回退</text></g>
+<rect class="box" height="30" rx="4" width="220" x="289" y="138"></rect><rect class="panel" height="30" rx="4" width="330" x="289" y="198"></rect><rect class="box" height="30" rx="4" width="330" x="399" y="258"></rect><rect class="panel" height="30" rx="4" width="220" x="509" y="318"></rect><rect class="box" height="30" rx="4" width="220" x="729" y="378"></rect><rect class="soft" height="30" rx="4" width="220" x="949" y="438"></rect>
+<g class="s"><text x="300" y="158">冻结契约 v1</text><text x="300" y="218">得到可复现基线</text><text x="410" y="278">故障注入通过</text><text x="520" y="338">覆盖矩阵有分母</text><text x="740" y="398">对照差异可解释</text><text x="960" y="458">证据完整后放量</text></g>
+<path class="line hot" d="M509 153H529V258H393" marker-end="url(#a8-arrow)"></path><path class="line hot" d="M729 273H749V378H723" marker-end="url(#a8-arrow)"></path><path class="line hot" d="M729 333H779V372" marker-end="url(#a8-arrow)"></path>
+<path class="line hot" d="M949 393H979V438H943" marker-end="url(#a8-arrow)"></path>
+<path class="soft" d="M984 477L1004 497L984 517L964 497Z"></path><text class="h o" text-anchor="middle" x="984" y="501">审</text><text class="b o" x="1020" y="503">M3 灰度评审</text>
+<path class="soft" d="M509 124L519 134L509 144L499 134Z"></path><text class="s o" x="527" y="130">M1 契约冻结</text><path class="soft" d="M729 244L739 254L729 264L719 254Z"></path>
+<rect class="panel" height="67" rx="7" width="880" x="289" y="551"></rect><text class="h" x="310" y="578">退出条件示例</text><text class="b" x="310" y="601">恢复：无重复副作用　·　影子：所有主要差异有归因　·　灰度：回退开关已演练</text>
+</svg>

@@ -1,0 +1,13 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite3
+*.log
+*.pid
+library/
+.DS_Store
+*.bak*
+
+comment_cron/config.json

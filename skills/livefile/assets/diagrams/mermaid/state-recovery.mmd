@@ -1,0 +1,9 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Draft
+  Draft --> Running: 启动
+  Running --> Retry: 临时失败
+  Retry --> Running: 预算内重试
+  Running --> Done: 验收通过
+  Retry --> Blocked: 需要人工介入
+  Done --> [*]

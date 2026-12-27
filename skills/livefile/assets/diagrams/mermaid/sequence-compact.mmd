@@ -1,0 +1,8 @@
+sequenceDiagram
+  actor U as 发起者
+  participant S as 服务
+  participant V as 验证器
+  U->>S: 提交请求与版本
+  S->>V: 校验输入
+  V-->>S: 返回结果
+  S-->>U: 交付或说明失败

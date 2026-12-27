@@ -1,0 +1,137 @@
+version: 1
+policy:
+  default_engine: mermaid
+  choose_from_content: true
+  separate_authoring_from_publish: true
+  mark_unverified_values: true
+  gallery: docs/gallery/complex-diagram-gallery.html
+templates:
+  - id: flow-simple
+    engine: mermaid
+    source: mermaid/flow-simple.mmd
+    use: Ordered steps with at most five nodes and little branching.
+    avoid: Dense architecture, repeated loops, or exact spatial layout.
+    requires: [title, nodes]
+  - id: flow-branches
+    engine: mermaid
+    source: mermaid/flow-branches.mmd
+    use: Conditional paths, fan-out, fan-in, or a retry loop.
+    avoid: Precise custom coordinates or dense multi-plane architecture.
+    requires: [title, nodes, edges]
+  - id: sequence-compact
+    engine: mermaid
+    source: mermaid/sequence-compact.mmd
+    use: Calls, responses and ownership across a small number of participants.
+    avoid: Six or more participants with many messages; use the SVG sequence template.
+    requires: [participants, messages]
+  - id: state-recovery
+    engine: mermaid
+    source: mermaid/state-recovery.mmd
+    use: Lifecycle, retry and recovery with named transitions.
+    avoid: Purely sequential work with no persistent states.
+    requires: [states, transitions]
+  - id: gantt-dependencies
+    engine: mermaid
+    source: mermaid/gantt-dependencies.mmd
+    use: Work windows, dependency chains and milestones.
+    avoid: Unscheduled ideas or claims without dates.
+    requires: [tasks, dates, dependencies]
+  - id: bar-comparison
+    engine: mermaid
+    source: mermaid/bar-comparison.mmd
+    use: Compare a single measure over a few periods or groups with a common unit.
+    avoid: Unlabelled denominators, truncated baselines, or many categories.
+    requires: [labels, values, unit]
+  - id: line-band
+    engine: lf-chart
+    source: charts/line-band.json
+    use: Compare ordered trends with confidence bands and a reference line.
+    avoid: Unordered categories or intervals with unknown meaning.
+    requires: [type, title, labels, series]
+  - id: bar-errors
+    engine: lf-chart
+    source: charts/bar-errors.csv
+    use: Compare groups with error bars. Run chart.py render with --type bar and --title.
+    avoid: Mixed units or incomplete groups.
+    requires: [label, series, value]
+  - id: sankey-flow
+    engine: mermaid
+    source: mermaid/sankey-flow.mmd
+    use: Quantities splitting or combining across stages.
+    avoid: Unknown quantities or exact custom flow widths.
+    requires: [flows, units, provenance]
+  - id: architecture-planes
+    engine: svg
+    source: svg/f01.html
+    generator: architecture
+    use: Multiple responsibility planes with cross-layer relationships.
+    avoid: A short linear process.
+    requires: [title, planes, edges]
+  - id: decision-tree
+    engine: svg
+    source: svg/f02.html
+    use: Branch conditions, long-tail outcomes and explicit exits.
+    avoid: More than six decision layers without splitting.
+    requires: [decisions, outcomes]
+  - id: learning-loop
+    engine: svg
+    source: svg/f03.html
+    generator: learning-loop
+    use: Sampling, evaluation, reward, update and feedback as one cycle.
+    avoid: A one-way data pipeline with no feedback.
+    requires: [title, stages, feedback]
+  - id: sequence-swimlane
+    engine: svg
+    source: svg/f04.html
+    use: A dense multi-participant sequence with barriers and asynchronous messages.
+    avoid: A simple request and response.
+    requires: [participants, messages, barriers]
+  - id: tensor-lineage
+    engine: svg
+    source: svg/f05.html
+    generator: tensor-lineage
+    use: Tensor dimensions and masks changing through processing stages.
+    avoid: A model architecture with no shape semantics.
+    requires: [title, stages, dimensions]
+  - id: data-sankey
+    engine: svg
+    source: svg/f06.html
+    use: Exact flow widths, losses and reconciled quantities.
+    avoid: Unmeasured quantities presented as facts.
+    requires: [flows, units, provenance]
+  - id: state-machine-detailed
+    engine: svg
+    source: svg/f07.html
+    use: Recovery, idempotency, manual takeover and terminal states.
+    avoid: A stateless workflow.
+    requires: [states, events, recovery]
+  - id: roadmap-detailed
+    engine: svg
+    source: svg/f08.html
+    use: Roadmap with dependencies, milestones and exit conditions.
+    avoid: Estimates presented as committed dates.
+    requires: [workstreams, dependencies, acceptance]
+  - id: evaluation-matrix
+    engine: svg
+    source: svg/f09.html
+    use: Performance across slices, with denominators and missing coverage.
+    avoid: An overall score hiding slice-level failures.
+    requires: [models, slices, values, sample_counts]
+  - id: concept-map
+    engine: svg
+    source: svg/f10.html
+    use: A central topic with structured responsibility branches.
+    avoid: Strict ordering or many cross-references.
+    requires: [topic, branches, checks]
+  - id: er-lineage
+    engine: svg
+    source: svg/f11.html
+    use: Keys, cardinality, versions and evidence lineage.
+    avoid: Physical database design without the necessary details.
+    requires: [entities, keys, relationships]
+  - id: priority-quadrant
+    engine: svg
+    source: svg/f12.html
+    use: Discussing impact and cost with explicit scoring assumptions.
+    avoid: Arbitrary positions presented as measured priority.
+    requires: [axes, items, scoring_method]

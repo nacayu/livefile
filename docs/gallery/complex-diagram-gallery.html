@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>复杂技术图鉴 · 用 SVG 表达结构、路径与证据</title>
+<style>
+:root{color-scheme:light;--paper:#f5f1e8;--paper-deep:#ece8dc;--card:#fffdf8;--mint:#e4eee5;--mint-strong:#cbded0;--ink:#193e34;--body:#40574e;--muted:#6b7a70;--line:#c8d5ca;--green:#276b54;--orange:#b5633e;--orange-soft:#f5e6d9;--blue:#547f85;--code:#173d33;--code-ink:#e5eee2;--shadow:0 12px 35px #203b2c0a;--sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;--serif:"Noto Serif CJK SC","Songti SC",STSong,serif;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--body);font:15px/1.8 var(--sans)}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.24;background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,#34534108 3px,#34534108 4px);z-index:-1}a{color:inherit}a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange);outline-offset:4px}.shell{max-width:1440px;margin:auto;padding:0 48px}.hero{position:relative;padding:74px 0 45px;border-bottom:1px solid var(--line)}.hero:after{content:"";position:absolute;right:0;top:73px;width:112px;height:112px;border:1px solid var(--line);border-radius:50%;box-shadow:0 0 0 17px var(--paper),0 0 0 18px var(--line),0 0 0 35px var(--paper),0 0 0 36px var(--line);opacity:.55}.eyebrow{font:700 11px/1.4 var(--mono);letter-spacing:.16em;color:var(--green);text-transform:uppercase}.eyebrow:before{content:"";display:inline-block;width:9px;height:9px;margin-right:11px;background:var(--orange);transform:rotate(45deg)}h1,h2,h3{color:var(--ink)}h1{position:relative;max-width:770px;margin:22px 0 18px;font:700 clamp(38px,5.6vw,70px)/1.15 var(--serif);letter-spacing:-.035em}h1 span{color:var(--green)}.dek{max-width:740px;margin:0;color:var(--muted);font-size:17px}.hero-foot{display:flex;gap:25px;flex-wrap:wrap;margin-top:33px;font:12px var(--mono);color:var(--muted)}.hero-foot strong{color:var(--orange)}main{padding:28px 0 65px}.lead{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding:14px 0 32px}.lead h2{font:700 28px/1.4 var(--serif);margin:0}.lead p{margin:0}.choice{border-left:3px solid var(--green);padding:2px 0 2px 20px}.choice.orange{border-color:var(--orange)}.choice b{display:block;color:var(--ink);margin-bottom:5px}.index{margin:0 0 50px;padding:25px 28px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}.section-label{font:700 11px var(--mono);letter-spacing:.12em;color:var(--orange);margin-bottom:16px}.index-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.index-grid a{display:block;text-decoration:none;padding:14px 15px;border-top:1px solid var(--line);border-right:1px solid var(--line)}.index-grid a:nth-child(4n){border-right:0}.index-grid a:hover{background:var(--mint)}.index-grid small{display:block;color:var(--orange);font:10px var(--mono);letter-spacing:.08em}.index-grid strong{display:block;color:var(--ink);font-size:14px}.index-grid span{display:block;font-size:11px;color:var(--muted);line-height:1.5}.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:20px;font-size:12px;color:var(--muted)}.legend i{display:inline-block;vertical-align:-1px;width:23px;height:0;margin-right:7px;border-top:2px solid var(--green)}.legend i.dash{border-top-style:dashed}.legend i.dot{border-top-style:dotted}.legend i.warn{border-color:var(--orange)}.plate{margin:0 0 54px;scroll-margin-top:22px}.plate-head{display:grid;grid-template-columns:67px 1fr;gap:20px;align-items:start;margin-bottom:17px}.plate-no{font:400 40px/1.1 var(--serif);color:var(--orange);border-top:2px solid var(--orange);padding-top:8px}.plate-head h2{font:700 26px/1.3 var(--serif);margin:0 0 5px}.use{font-size:13px;color:var(--muted);margin:0}.use b{color:var(--green)}.canvas{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}.canvas-bar{display:flex;justify-content:space-between;gap:15px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:12px;color:var(--green)}.canvas-bar span:last-child{font:10px var(--mono);color:var(--muted);letter-spacing:.05em}.diagram-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding:7px;background:var(--card);scrollbar-color:var(--green) var(--mint)}.diagram-scroll svg{display:block;width:100%;height:auto;min-width:1200px;overflow:visible}.scroll-hint{display:none;margin:0;padding:7px 14px;color:var(--orange);background:var(--orange-soft);font-size:11px;border-bottom:1px solid var(--line)}figcaption{padding:13px 19px;background:var(--mint);border-top:1px solid var(--line);font-size:12px;line-height:1.7}figcaption p{margin:2px 0}figcaption b{color:var(--ink);margin-right:8px}.limit{color:var(--muted)}details{margin:12px 0 0;border:1px solid var(--line);background:var(--card)}summary{cursor:pointer;list-style:none;padding:10px 17px;font-size:12px;color:var(--green);font-weight:700}summary::-webkit-details-marker{display:none}summary:before{content:"＋";display:inline-block;width:20px;color:var(--orange)}details[open] summary:before{content:"−"}pre{margin:0;padding:17px 20px;max-width:100%;overflow:auto;border-top:1px solid var(--line);background:var(--code);color:var(--code-ink);font:11px/1.75 var(--mono);tab-size:2}code{font-family:var(--mono)}pre code{white-space:pre}.rules{margin-top:65px;padding-top:32px;border-top:1px solid var(--line)}.rules h2{font:700 30px var(--serif);margin:0 0 12px}.rules-intro{max-width:800px}.rule-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:26px 0}.rule{background:var(--card);padding:20px 24px}.rule h3{margin:0 0 7px;font-size:15px}.rule h3 span{font:11px var(--mono);color:var(--orange);margin-right:10px}.rule p{margin:0;font-size:13px}.closing{padding:23px 27px;border-left:4px solid var(--orange);background:var(--orange-soft);color:var(--ink)}.closing p{margin:4px 0}footer{padding:23px 0;border-top:1px solid var(--line);font:11px var(--mono);color:var(--muted);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.svg text{font-family:var(--sans);fill:var(--ink)}.svg .st{font-size:22px;font-weight:700}.svg .h{font-size:16px;font-weight:700}.svg .b{font-size:13px}.svg .s{font-size:11px}.svg .xs{font-size:9px}.svg .m{fill:var(--muted)}.svg .g{fill:var(--green)}.svg .o{fill:var(--orange)}.svg .w{fill:var(--card)}.svg .mono{font-family:var(--mono)}.svg .panel{fill:var(--mint);stroke:var(--line)}.svg .box{fill:var(--card);stroke:var(--green)}.svg .soft{fill:var(--orange-soft);stroke:var(--orange)}.svg .line{fill:none;stroke:var(--green);stroke-width:1.7}.svg .dash{stroke-dasharray:6 5}.svg .dot{stroke-dasharray:2 5}.svg .hot{stroke:var(--orange)}.svg .thin{stroke-width:1}.svg .guide{stroke:var(--line);stroke-width:1;fill:none}.svg .num{font:700 11px var(--mono);fill:var(--orange)}.svg marker path{fill:var(--green)}.svg marker[id$="-warm"] path{fill:var(--orange)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#14251f;--paper-deep:#1a2d25;--card:#1d3129;--mint:#263d32;--mint-strong:#355142;--ink:#e1eadb;--body:#c1d0c2;--muted:#a1b4a5;--line:#476253;--green:#8ab99a;--orange:#e3a477;--orange-soft:#44372b;--blue:#9bbbc0;--code:#10261e;--code-ink:#e0eadb;--shadow:0 12px 35px #0002}body:before{opacity:.1}}
+@media(max-width:900px){.shell{padding:0 25px}.index-grid{grid-template-columns:repeat(3,1fr)}.index-grid a:nth-child(4n){border-right:1px solid var(--line)}.index-grid a:nth-child(3n){border-right:0}.hero:after{width:80px;height:80px;right:0;top:75px;opacity:.35}.lead{gap:27px}}
+@media(max-width:620px){html{scroll-padding-top:12px}.shell{padding:0 18px}.hero{padding:43px 0 29px}.hero:after{display:none}h1{font-size:42px}.dek{font-size:14px}.lead{grid-template-columns:1fr;gap:20px}.lead h2{font-size:24px}.index{padding:19px 16px;margin-bottom:35px}.index-grid{grid-template-columns:repeat(2,1fr)}.index-grid a:nth-child(3n){border-right:1px solid var(--line)}.index-grid a:nth-child(2n){border-right:0}.plate{margin-bottom:42px}.plate-head{grid-template-columns:42px 1fr;gap:12px}.plate-no{font-size:29px}.plate-head h2{font-size:22px}.canvas-bar{padding:10px 13px}.canvas-bar span:last-child{display:none}.scroll-hint{display:block}.diagram-scroll svg{min-width:820px}.diagram-scroll{padding:4px}figcaption{padding:11px 13px}pre{padding:14px;font-size:10px}.rule-grid{grid-template-columns:1fr}.rule{padding:16px 19px}.rules{margin-top:45px}.rules h2{font-size:26px}.closing{padding:18px}.hero-foot{gap:10px 20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:#fff}.shell{max-width:none;padding:0}.hero{padding-top:20px}.diagram-scroll{overflow:visible}.diagram-scroll svg{min-width:0}.plate{break-inside:avoid}details{display:none}.scroll-hint{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="hero">
+<div class="eyebrow">FIELD NOTES / INFORMATION DESIGN / 12 PLATES</div>
+<h1>复杂技术<span>图鉴</span></h1>
+<p class="dek">把系统的层次、分支、回路和证据放在同一张图里。十二种手工 SVG 结构，给真正复杂的技术文档使用。</p>
+<div class="hero-foot"><span><strong>12</strong> 种可复用结构</span><span>矢量绘制 / 原生 HTML / 无脚本</span><span>高度由内容决定，不设固定上限</span><span>skill 内含 18 个模板 · 3 个 YAML 生成器</span></div>
+</header>
+<main>
+<section aria-labelledby="choose-title">
+<div class="lead"><h2 id="choose-title">先决定需要自动布局，<br>还是需要精确表达。</h2><div><p>Mermaid 适合文字先行、频繁改动的流程和关系。手工 SVG 适合多平面架构、密集数据流、张量形状、坐标图，以及需要控制每条连线的版式。</p><p>不要为了让图显得复杂而选 SVG。只有当布局本身承载信息时，这份额外维护成本才值得。</p></div></div>
+<div class="choice"><b>选手工 SVG</b>固定的空间关系、多个阅读层次、反馈回路、精确数值标注、特殊坐标与形状。</div><br>
+<div class="choice orange"><b>保留 Mermaid</b>三步流程、简易时序、草稿期的关系图，以及主要由非设计人员持续修改的图。</div>
+<div class="closing"><p><strong>模板已进入 livefile skill。</strong> 说「生成文档并部署到 Livefile」时，agent 先按读者任务选文档结构，再按内容关系选图。架构、学习闭环和张量谱系可从 YAML 生成；其余复杂图复用源模板并做浏览器检查。HTML 正文和 SVG 文字都支持圈选评论，修改写回原始文件，写回前检查旧评论锚点。</p></div>
+</section>
+<nav class="index" aria-labelledby="index-title"><div class="section-label" id="index-title">SELECTION MATRIX / 按问题选图</div><div class="index-grid">
+<a href="#f01"><small>01 / SYSTEM</small><strong>多平面架构</strong><span>职责、边界与跨层调用</span></a>
+<a href="#f02"><small>02 / DECISION</small><strong>长尾决策树</strong><span>条件、分支与退出路径</span></a>
+<a href="#f03"><small>03 / LEARNING</small><strong>采样与学习闭环</strong><span>奖励、更新与反馈</span></a>
+<a href="#f04"><small>04 / SEQUENCE</small><strong>训练评测泳道</strong><span>参与者、消息与等待</span></a>
+<a href="#f05"><small>05 / TENSOR</small><strong>张量形状谱系</strong><span>维度怎样逐层变化</span></a>
+<a href="#f06"><small>06 / VOLUME</small><strong>数据量级流图</strong><span>分流、损耗与数量守恒</span></a>
+<a href="#f07"><small>07 / STATE</small><strong>重试与恢复状态机</strong><span>状态、事件与降级</span></a>
+<a href="#f08"><small>08 / ROADMAP</small><strong>依赖路线图</strong><span>时间、并行与里程碑</span></a>
+<a href="#f09"><small>09 / EVALUATION</small><strong>评测矩阵热图</strong><span>分组表现与覆盖缺口</span></a>
+<a href="#f10"><small>10 / CONCEPT</small><strong>结构化主题地图</strong><span>中心概念与多层拆解</span></a>
+<a href="#f11"><small>11 / SCHEMA</small><strong>实体关系与血缘</strong><span>主键、外键与基数</span></a>
+<a href="#f12"><small>12 / PRIORITY</small><strong>风险优先级象限</strong><span>影响、成本与行动建议</span></a>
+</div><div class="legend"><span><i></i>数据或控制流</span><span><i class="dash"></i>异步 / 反馈</span><span><i class="dot"></i>约束 / 可选关系</span><span><i class="warn"></i>人工介入 / 风险</span></div></nav>
+
+<article class="plate" id="f01">
+<header class="plate-head"><div class="plate-no">01</div><div><h2>多平面 VLM / RL 系统架构</h2><p class="use"><b>何时用</b>　需要同时解释训练控制、模型执行、数据证据，以及它们之间的授权边界。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>按平面读职责，沿箭头读产物；虚线表示异步写入。</span><span>ARCHITECTURE / 4 PLANES</span></div><p class="scroll-hint">左右滑动查看完整架构 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="多平面系统架构，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 720" role="img" aria-labelledby="a1-title a1-desc" xmlns="http://www.w3.org/2000/svg"><title id="a1-title">多平面 VLM 与强化学习系统架构</title><desc id="a1-desc">任务与策略进入控制面，控制面调度执行面的采样、推理和训练。数据面提供经验与检查点，证据面接收异步轨迹并向人工评审提供报告。</desc><defs><marker id="a1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker><marker id="a1-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b5633e"/></marker></defs>
+<text x="28" y="38" class="st">从任务授权到可复核产物</text><text x="28" y="61" class="s m">实线：同步调用　虚线：异步记录　橙色：需要明确边界</text>
+<rect x="28" y="86" width="1144" height="112" rx="8" class="panel"/><text x="48" y="112" class="h g">01 控制面</text><text x="48" y="132" class="s m">定义可以做什么</text>
+<rect x="202" y="104" width="202" height="70" rx="5" class="box"/><text x="220" y="130" class="h">任务与验收</text><text x="220" y="152" class="s m">目标 / 停止条件 / owner</text>
+<rect x="436" y="104" width="202" height="70" rx="5" class="box"/><text x="454" y="130" class="h">策略与权限</text><text x="454" y="152" class="s m">数据范围 / 资源预算</text>
+<rect x="670" y="104" width="202" height="70" rx="5" class="box"/><text x="688" y="130" class="h">实验编排</text><text x="688" y="152" class="s m">版本 / 优先级 / 恢复点</text>
+<rect x="904" y="104" width="236" height="70" rx="5" class="soft"/><text x="922" y="130" class="h">人工批准</text><text x="922" y="152" class="s m">高风险动作不自动放行</text>
+<path d="M404 139H432M638 139H666M872 139H900" class="line" marker-end="url(#a1-arrow)"/>
+<rect x="28" y="220" width="1144" height="231" rx="8" class="box"/><text x="48" y="247" class="h g">02 执行面</text><text x="48" y="267" class="s m">在同一次实验版本中运行</text>
+<rect x="202" y="278" width="238" height="137" rx="5" class="panel"/><text x="222" y="307" class="h">环境采样器</text><text x="222" y="332" class="b">批次构造 · 场景展开</text><text x="222" y="353" class="b">动作执行 · 观察收集</text><rect x="222" y="371" width="92" height="23" rx="11" class="box"/><text x="268" y="387" text-anchor="middle" class="s g">N 个 actor</text>
+<rect x="490" y="278" width="238" height="137" rx="5" class="panel"/><text x="510" y="307" class="h">VLM 推理</text><text x="510" y="332" class="b">视觉编码 · 上下文组装</text><text x="510" y="353" class="b">动作分布 · 生成轨迹</text><rect x="510" y="371" width="110" height="23" rx="11" class="box"/><text x="565" y="387" text-anchor="middle" class="s g">policy θₜ</text>
+<rect x="778" y="278" width="238" height="137" rx="5" class="panel"/><text x="798" y="307" class="h">学习者</text><text x="798" y="332" class="b">优势估计 · 梯度更新</text><text x="798" y="353" class="b">校验并发布新权重</text><rect x="798" y="371" width="110" height="23" rx="11" class="box"/><text x="853" y="387" text-anchor="middle" class="s g">policy θₜ₊₁</text>
+<path d="M440 346H484" class="line" marker-end="url(#a1-arrow)"/><text x="462" y="334" text-anchor="middle" class="s">观察</text><path d="M728 346H772" class="line" marker-end="url(#a1-arrow)"/><text x="750" y="334" text-anchor="middle" class="s">经验</text><path d="M897 415V434H321V421" class="line dash" marker-end="url(#a1-arrow)"/><text x="609" y="429" text-anchor="middle" class="s g">广播新策略</text>
+<path d="M771 174V205H897V272" class="line" marker-end="url(#a1-arrow)"/><path d="M537 174V205H321V272" class="line" marker-end="url(#a1-arrow)"/>
+<rect x="28" y="478" width="552" height="150" rx="8" class="panel"/><text x="48" y="506" class="h g">03 数据面</text><path d="M63 536Q63 523 131 523T199 536V582Q199 595 131 595T63 582Z" class="box"/><ellipse cx="131" cy="536" rx="68" ry="13" class="box"/><text x="131" y="562" text-anchor="middle" class="b">原始片段</text><text x="131" y="580" text-anchor="middle" class="s m">带许可与来源</text>
+<rect x="243" y="523" width="137" height="72" rx="5" class="box"/><text x="311" y="550" text-anchor="middle" class="h">经验缓冲</text><text x="311" y="574" text-anchor="middle" class="s m">轨迹 / 奖励</text><rect x="414" y="523" width="137" height="72" rx="5" class="box"/><text x="482" y="550" text-anchor="middle" class="h">检查点</text><text x="482" y="574" text-anchor="middle" class="s m">权重 / 配置</text>
+<path d="M321 415V475H311V517" class="line dash" marker-end="url(#a1-arrow)"/><path d="M897 415V465H482V517" class="line dash" marker-end="url(#a1-arrow)"/>
+<rect x="610" y="478" width="562" height="150" rx="8" class="soft"/><text x="630" y="506" class="h o">04 证据面</text><rect x="630" y="523" width="150" height="72" rx="5" class="box"/><text x="705" y="550" text-anchor="middle" class="h">运行轨迹</text><text x="705" y="574" text-anchor="middle" class="s m">输入 / 事件 / 异常</text><rect x="805" y="523" width="150" height="72" rx="5" class="box"/><text x="880" y="550" text-anchor="middle" class="h">切片评测</text><text x="880" y="574" text-anchor="middle" class="s m">分母 / 对照 / 覆盖</text><path d="M984 548H1128V166" class="line hot dash" marker-end="url(#a1-warm)"/><text x="990" y="536" class="h">发布评审</text><text x="990" y="560" class="s m">通过或退回</text><text x="990" y="580" class="s m">证据绑定版本</text>
+<path d="M1016 278V475" class="line dash" marker-end="url(#a1-arrow)"/><text x="1033" y="388" class="s m">事件写回</text><path d="M1022 198V209H1147V524H986" class="line hot dot"/><text x="1147" y="363" transform="rotate(90 1147 363)" text-anchor="middle" class="s o">策略约束全程有效</text>
+<text x="28" y="671" class="h">读图检查：</text><text x="120" y="671" class="b">能否从一次发布反查到策略、权重、数据版本和评测证据？</text><text x="28" y="698" class="s m">边界是设计信息，不是装饰。若不能指出每个框的负责人，这张图还没有完成。</text>
+</svg></div><figcaption><p><b>使用提示</b> 平面用于划分职责，不要把每个微服务都画成一层。控制与证据可跨层，但要显式画出来。</p><p class="limit"><b>局限</b> 逻辑架构不说明部署数量、网络延迟和扩缩容策略；这些需要另一张部署图。</p></figcaption></figure>
+<details><summary>复制结构骨架：嵌套平面、跨层反馈</summary><pre><code>&lt;svg viewBox="0 0 1200 720" role="img" aria-labelledby="arch-t arch-d"&gt;
+  &lt;title id="arch-t"&gt;系统架构&lt;/title&gt;
+  &lt;desc id="arch-d"&gt;控制、执行、数据与证据的关系。&lt;/desc&gt;
+  &lt;defs&gt;&lt;marker id="arch-arrow" ...&gt;...&lt;/marker&gt;&lt;/defs&gt;
+  &lt;g id="control-plane"&gt;
+    &lt;rect x="28" y="86" width="1144" height="112" rx="8"/&gt;
+    &lt;g id="task-contract"&gt;...&lt;/g&gt;
+  &lt;/g&gt;
+  &lt;path d="M404 139H432" marker-end="url(#arch-arrow)"/&gt;
+  &lt;path d="M897 415V434H321V421" stroke-dasharray="6 5"/&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f02">
+<header class="plate-head"><div class="plate-no">02</div><div><h2>分支 QA 决策树：常规路径与长尾出口</h2><p class="use"><b>何时用</b>　答案取决于多重判定，且失败、拒答、转人工都是一等路径。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>先读判定条件，再读出口；长尾分支不能被省略号吞掉。</span><span>DECISION / 9 EXITS</span></div><p class="scroll-hint">左右滑动查看完整决策树 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="质量保障决策树，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 700" role="img" aria-labelledby="a2-title a2-desc" xmlns="http://www.w3.org/2000/svg"><title id="a2-title">带长尾路径的问答质量决策树</title><desc id="a2-desc">输入先通过范围和安全判定，再检查证据充分性与时效。证据不足进入检索或澄清，冲突进入交叉核验，所有路径最终有明确出口。</desc><defs><marker id="a2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker></defs>
+<text x="28" y="38" class="st">答案不是唯一天然终点</text><text x="28" y="62" class="s m">每个“否”都要有去处；每次外部检索都要回到同一套质量门槛。</text>
+<rect x="40" y="285" width="142" height="70" rx="35" class="box"/><text x="111" y="315" text-anchor="middle" class="h">用户问题</text><text x="111" y="337" text-anchor="middle" class="s m">保留原始意图</text>
+<path d="M182 320H248" class="line" marker-end="url(#a2-arrow)"/>
+<path d="M310 273L390 320L310 367L230 320Z" class="soft"/><text x="310" y="316" text-anchor="middle" class="h">范围内且安全？</text><text x="310" y="337" text-anchor="middle" class="s m">权限 + 政策</text>
+<path d="M310 273V157H414" class="line hot" marker-end="url(#a2-arrow)"/><text x="322" y="236" class="s o">否</text><rect x="420" y="120" width="210" height="72" rx="5" class="soft"/><text x="440" y="148" class="h">拒绝或缩小范围</text><text x="440" y="171" class="s m">说明原因，不提供绕过方式</text><path d="M630 156H1040V273" class="line hot" marker-end="url(#a2-arrow)"/>
+<path d="M390 320H454" class="line" marker-end="url(#a2-arrow)"/><text x="412" y="310" class="s g">是</text><path d="M525 273L605 320L525 367L445 320Z" class="panel"/><text x="525" y="316" text-anchor="middle" class="h">证据充分？</text><text x="525" y="337" text-anchor="middle" class="s m">相关 + 可追溯</text>
+<path d="M525 273V213H704" class="line" marker-end="url(#a2-arrow)"/><text x="537" y="237" class="s">否，且可检索</text><rect x="710" y="177" width="170" height="72" rx="5" class="box"/><text x="795" y="205" text-anchor="middle" class="h">检索与重排</text><text x="795" y="228" text-anchor="middle" class="s m">限定来源和时间</text><path d="M880 213H920V91H525V267" class="line dash" marker-end="url(#a2-arrow)"/><text x="927" y="143" class="s m">再次判定</text>
+<path d="M485 355V420H420" class="line" marker-end="url(#a2-arrow)"/><text x="466" y="390" class="s">意图不清</text><rect x="232" y="384" width="182" height="72" rx="5" class="soft"/><text x="323" y="412" text-anchor="middle" class="h">提出一个澄清问题</text><text x="323" y="435" text-anchor="middle" class="s m">避免一次追问所有细节</text><path d="M232 420H111V361" class="line dash" marker-end="url(#a2-arrow)"/>
+<path d="M605 320H672" class="line" marker-end="url(#a2-arrow)"/><text x="624" y="310" class="s g">是</text><path d="M745 273L825 320L745 367L665 320Z" class="panel"/><text x="745" y="316" text-anchor="middle" class="h">来源一致？</text><text x="745" y="337" text-anchor="middle" class="s m">事实 + 时间 + 单位</text>
+<path d="M745 273V157H700" class="line hot" marker-end="url(#a2-arrow)"/><text x="710" y="237" class="s o">冲突</text><rect x="665" y="120" width="35" height="72" rx="4" class="soft"/><text x="682" y="149" text-anchor="middle" class="s o">核</text><text x="682" y="169" text-anchor="middle" class="s o">验</text><path d="M700 120V91H906V320H831" class="line dash" marker-end="url(#a2-arrow)"/><text x="813" y="82" class="s m">保留分歧后重判</text>
+<path d="M825 320H893" class="line" marker-end="url(#a2-arrow)"/><text x="843" y="310" class="s g">是</text><path d="M965 273L1045 320L965 367L885 320Z" class="panel"/><text x="965" y="316" text-anchor="middle" class="h">仍有时效？</text><text x="965" y="337" text-anchor="middle" class="s m">版本 / 截止日期</text>
+<path d="M1045 320H1122" class="line" marker-end="url(#a2-arrow)"/><rect x="1128" y="279" width="50" height="82" rx="20" class="box"/><text x="1153" y="311" text-anchor="middle" class="s g">回</text><text x="1153" y="331" text-anchor="middle" class="s g">答</text>
+<path d="M965 367V451H1090" class="line hot" marker-end="url(#a2-arrow)"/><text x="977" y="409" class="s o">过期 / 不确定</text><rect x="1096" y="415" width="82" height="72" rx="5" class="soft"/><text x="1137" y="443" text-anchor="middle" class="b">转人工</text><text x="1137" y="465" text-anchor="middle" class="xs m">附证据包</text>
+<path d="M745 367V509H880" class="line hot" marker-end="url(#a2-arrow)"/><text x="757" y="474" class="s o">无法消解</text><rect x="886" y="473" width="176" height="72" rx="5" class="soft"/><text x="974" y="501" text-anchor="middle" class="h">表达不确定性</text><text x="974" y="524" text-anchor="middle" class="s m">列出冲突，不强行裁决</text>
+<path d="M525 367V590H694" class="line hot" marker-end="url(#a2-arrow)"/><text x="537" y="552" class="s o">检索后仍不足</text><rect x="700" y="554" width="196" height="72" rx="5" class="soft"/><text x="798" y="582" text-anchor="middle" class="h">拒答 + 补证据建议</text><text x="798" y="605" text-anchor="middle" class="s m">指出缺少哪一类来源</text>
+<rect x="38" y="493" width="480" height="133" rx="7" class="panel"/><text x="57" y="520" class="h g">长尾不是异常杂项</text><text x="57" y="548" class="b">① 无权限：缩小范围，不暗示绕过。</text><text x="57" y="573" class="b">② 无证据：说清缺口，不生成貌似完整的答案。</text><text x="57" y="598" class="b">③ 有冲突：展示分歧及其时间、来源、适用条件。</text>
+<text x="38" y="664" class="s m">注意：树描述决策顺序，不代表每个产品都必须使用相同阈值或相同模型。</text>
+</svg></div><figcaption><p><b>使用提示</b> 给每条分支写判定条件，给每个出口写用户可见行为。分支标签不能只写“其他”。</p><p class="limit"><b>局限</b> 判定超过六层后会迅速失去可读性；此时应拆成总览与子树，或用规则表补充。</p></figcaption></figure>
+<details><summary>复制结构骨架：菱形分支与回边</summary><pre><code>&lt;svg viewBox="0 0 1200 700" role="img" aria-labelledby="tree-t tree-d"&gt;
+  &lt;title id="tree-t"&gt;质量决策树&lt;/title&gt;&lt;desc id="tree-d"&gt;每个分支有明确出口。&lt;/desc&gt;
+  &lt;path d="M310 273L390 320L310 367L230 320Z"/&gt;&lt;!-- 判定 --&gt;
+  &lt;path d="M390 320H454" marker-end="url(#tree-arrow)"/&gt;
+  &lt;text x="412" y="310"&gt;是&lt;/text&gt;
+  &lt;path d="M310 273V157H414" marker-end="url(#tree-arrow)"/&gt;
+  &lt;text x="322" y="236"&gt;否：转缩小范围&lt;/text&gt;
+  &lt;path d="M880 213H920V91H525V267" stroke-dasharray="6 5"/&gt;&lt;!-- 回到复检 --&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f03">
+<header class="plate-head"><div class="plate-no">03</div><div><h2>RL 节点采样、奖励与更新回路</h2><p class="use"><b>何时用</b>　需要展示经验怎样产生、奖励怎样分解，以及策略更新怎样影响下一轮采样。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>顺时针读主循环，逆时针读反馈；所有权与更新版本分开标注。</span><span>LOOP / REWARD / UPDATE</span></div><p class="scroll-hint">左右滑动查看完整学习回路 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="强化学习闭环，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 760" role="img" aria-labelledby="a3-title a3-desc" xmlns="http://www.w3.org/2000/svg"><title id="a3-title">强化学习节点采样奖励更新闭环</title><desc id="a3-desc">任务节点被采样成批次，策略生成多条动作轨迹，环境和验证器产生分项奖励。优势计算后进行带约束更新，新策略广播给采样器，异常进入冻结和复核。</desc><defs><marker id="a3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker><marker id="a3-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b5633e"/></marker></defs>
+<text x="28" y="38" class="st">经验循环必须带版本</text><text x="28" y="62" class="s m">节点：一个可独立采样的任务单元。图中的 K、G 为符号，不是推荐超参数。</text>
+<ellipse cx="575" cy="365" rx="390" ry="246" class="guide dot"/>
+<rect x="75" y="295" width="190" height="106" rx="53" class="panel"/><text x="170" y="333" text-anchor="middle" class="h">任务节点池</text><text x="170" y="358" text-anchor="middle" class="b">难度 · 来源 · 覆盖</text><text x="170" y="380" text-anchor="middle" class="s m">去重后的可采样集合</text>
+<path d="M227 277C280 182 342 144 402 140" class="line" marker-end="url(#a3-arrow)"/><text x="250" y="207" class="b g">① 按权重采样 K 个节点</text>
+<rect x="410" y="95" width="218" height="95" rx="8" class="box"/><text x="519" y="126" text-anchor="middle" class="h">批次构造</text><text x="519" y="150" text-anchor="middle" class="b">节点 + 上下文 + 预算</text><text x="519" y="172" text-anchor="middle" class="s m">固定采样种子用于复现</text>
+<path d="M634 143C718 157 785 208 830 279" class="line" marker-end="url(#a3-arrow)"/><text x="736" y="181" class="b g">② 每节点展开 G 条轨迹</text>
+<path d="M944 289L1044 346L944 403L844 346Z" class="box"/><text x="944" y="336" text-anchor="middle" class="h">当前策略 θₜ</text><text x="944" y="359" text-anchor="middle" class="b">动作 / 工具调用</text><text x="944" y="380" text-anchor="middle" class="s m">记录 token 与环境观察</text>
+<path d="M931 412C887 493 830 547 756 572" class="line" marker-end="url(#a3-arrow)"/><text x="900" y="510" class="b g">③ 环境与验证器评分</text>
+<rect x="525" y="555" width="225" height="112" rx="8" class="panel"/><text x="638" y="584" text-anchor="middle" class="h">奖励分解</text><text x="545" y="610" class="b">任务成功　约束遵守</text><text x="545" y="632" class="b">格式有效　成本惩罚</text><text x="545" y="653" class="s m">各项保留原值，不只留总分</text>
+<path d="M519 611H374" class="line" marker-end="url(#a3-arrow)"/><text x="446" y="600" text-anchor="middle" class="b g">④ 组内标准化</text>
+<rect x="141" y="555" width="227" height="112" rx="8" class="box"/><text x="254" y="584" text-anchor="middle" class="h">优势与可信检查</text><text x="161" y="610" class="b">A = r − baseline(group)</text><text x="161" y="632" class="b">剔除损坏或越权轨迹</text><text x="161" y="653" class="s m">记录剔除原因与数量</text>
+<path d="M175 549C141 506 132 452 153 409" class="line" marker-end="url(#a3-arrow)"/><text x="44" y="493" class="b g">⑤ 更新并广播 θₜ₊₁</text>
+<rect x="310" y="277" width="440" height="187" rx="12" class="soft"/><text x="530" y="310" text-anchor="middle" class="h o">受约束的策略更新</text><text x="350" y="341" class="b">裁剪目标 / KL 约束 / 梯度范数</text><text x="350" y="367" class="b">优化器状态 + 全局步数 + 数据游标</text><rect x="350" y="388" width="160" height="44" rx="4" class="box"/><text x="430" y="415" text-anchor="middle" class="b">试更新</text><rect x="550" y="388" width="160" height="44" rx="4" class="box"/><text x="630" y="415" text-anchor="middle" class="b">校验后提交</text><path d="M510 410H544" class="line" marker-end="url(#a3-arrow)"/><path d="M153 401V370H304" class="line" marker-end="url(#a3-arrow)"/><path d="M710 370H944V408" class="line dash" marker-end="url(#a3-arrow)"/>
+<path d="M368 555C401 507 429 485 459 466" class="line hot" marker-end="url(#a3-warm)"/><text x="358" y="510" class="s o">异常：冻结提交</text><path d="M254 555V492H285V230H955V282" class="line hot dot" marker-end="url(#a3-warm)"/><text x="292" y="221" class="s o">陈旧经验按策略版本丢弃或降权</text>
+<rect x="800" y="610" width="338" height="95" rx="8" class="panel"/><text x="820" y="637" class="h">闭环旁路：失败也要有状态</text><text x="820" y="663" class="b">数值异常 → 保留现场 → 回滚检查点</text><text x="820" y="686" class="b">奖励异常 → 停止采样 → 检查验证器版本</text>
+<path d="M750 638H794" class="line hot dash" marker-end="url(#a3-warm)"/>
+</svg></div><figcaption><p><b>使用提示</b> 把策略版本、经验版本、验证器版本画在同一循环上，便于发现陈旧样本和错误归因。</p><p class="limit"><b>局限</b> 这是算法与控制流混合视图，不能代替损失公式推导，也不指定具体 RL 算法。</p></figcaption></figure>
+<details><summary>复制结构骨架：主回路与异常旁路</summary><pre><code>&lt;svg viewBox="0 0 1200 760" role="img" aria-labelledby="loop-t loop-d"&gt;
+  &lt;title id="loop-t"&gt;采样学习闭环&lt;/title&gt;&lt;desc id="loop-d"&gt;五步主循环与异常旁路。&lt;/desc&gt;
+  &lt;path d="M227 277C280 182 342 144 402 140" marker-end="url(#loop-arrow)"/&gt;
+  &lt;g id="rollout"&gt;&lt;rect .../&gt;&lt;text&gt;当前策略 θₜ&lt;/text&gt;&lt;/g&gt;
+  &lt;path d="M931 412C887 493 830 547 756 572" marker-end="url(#loop-arrow)"/&gt;
+  &lt;path d="M254 555V492H285V230H955V282" stroke-dasharray="2 5"/&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f04">
+<header class="plate-head"><div class="plate-no">04</div><div><h2>多参与者训练 / 评测时序泳道</h2><p class="use"><b>何时用</b>　问题不在步骤本身，而在谁等待谁、哪个消息异步、哪里形成屏障。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>竖线表示参与者生命周期；同步请求与异步事件使用不同线型。</span><span>SEQUENCE / 6 PARTICIPANTS</span></div><p class="scroll-hint">左右滑动查看完整时序 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="训练评测参与者时序图，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 720" role="img" aria-labelledby="a4-title a4-desc" xmlns="http://www.w3.org/2000/svg"><title id="a4-title">训练与评测多参与者泳道</title><desc id="a4-desc">编排器校验配置并启动训练，数据服务注册版本，训练器保存检查点。评测器等待制品与数据屏障后执行评测，报告器归档结果，评审者收到通知。</desc><defs><marker id="a4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker><marker id="a4-open" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="9" markerHeight="8" orient="auto"><path d="M0 0L11 5L0 10" fill="none" stroke="#276b54" stroke-width="1.4"/></marker></defs>
+<text x="28" y="38" class="st">一次可恢复的 train → eval 交接</text><text x="28" y="62" class="s m">屏障不是“等一会儿”，而是等待可检查的输入条件。</text>
+<g class="b" text-anchor="middle"><text x="110" y="102">编排器</text><text x="292" y="102">数据服务</text><text x="474" y="102">训练器</text><text x="656" y="102">制品库</text><text x="838" y="102">评测器</text><text x="1045" y="102">报告与评审</text></g>
+<g class="s m" text-anchor="middle"><text x="110" y="121">控制状态</text><text x="292" y="121">数据版本</text><text x="474" y="121">优化过程</text><text x="656" y="121">不可变制品</text><text x="838" y="121">独立环境</text><text x="1045" y="121">证据与决策</text></g>
+<g class="guide"><path d="M110 139V682M292 139V682M474 139V682M656 139V682M838 139V682M1045 139V682"/></g>
+<rect x="100" y="151" width="20" height="46" rx="3" class="panel"/><path d="M120 174H466" class="line" marker-end="url(#a4-arrow)"/><text x="293" y="165" text-anchor="middle" class="b">submit(config_digest, resume_from)</text>
+<path d="M120 214H284" class="line" marker-end="url(#a4-arrow)"/><text x="206" y="205" text-anchor="middle" class="b">resolve(dataset_spec)</text><rect x="282" y="197" width="20" height="49" rx="3" class="panel"/><path d="M292 235H462" class="line dash" marker-end="url(#a4-open)"/><text x="377" y="257" text-anchor="middle" class="s m">manifest + split + checksum</text>
+<rect x="464" y="269" width="20" height="98" rx="3" class="panel"/><path d="M484 291H648" class="line" marker-end="url(#a4-arrow)"/><text x="566" y="282" text-anchor="middle" class="b">heartbeat / metrics</text><path d="M484 332H648" class="line" marker-end="url(#a4-arrow)"/><text x="566" y="323" text-anchor="middle" class="b">checkpoint(step, weights, optimizer)</text><rect x="646" y="315" width="20" height="54" rx="3" class="panel"/>
+<path d="M666 349H828" class="line dash" marker-end="url(#a4-open)"/><text x="747" y="390" text-anchor="middle" class="s m">artifact.ready（携带 digest）</text>
+<rect x="646" y="413" width="228" height="60" rx="6" class="soft"/><text x="760" y="437" text-anchor="middle" class="h o">交接屏障</text><text x="760" y="459" text-anchor="middle" class="s m">权重完整 ∧ 数据匹配 ∧ 环境可用</text>
+<path d="M656 369V407M838 369V407" class="line hot" marker-end="url(#a4-arrow)"/>
+<rect x="828" y="484" width="20" height="83" rx="3" class="panel"/><path d="M848 503H1037" class="line" marker-end="url(#a4-arrow)"/><text x="943" y="494" text-anchor="middle" class="b">reserve(eval_run_id, suite_version)</text><path d="M1035 525H850" class="line dash" marker-end="url(#a4-open)"/><text x="943" y="548" text-anchor="middle" class="s m">ack + immutable output path</text>
+<path d="M838 567V612H666" class="line" marker-end="url(#a4-arrow)"/><text x="752" y="602" text-anchor="middle" class="b">append(metrics, slices, failures)</text>
+<path d="M666 634H1037" class="line dash" marker-end="url(#a4-open)"/><text x="852" y="625" text-anchor="middle" class="b">report.ready</text><rect x="1035" y="613" width="20" height="47" rx="3" class="soft"/><text x="1045" y="682" text-anchor="middle" class="s o">人决定通过 / 退回</text>
+<path d="M1035 654H128V505H464" class="line hot dot" marker-end="url(#a4-arrow)"/><text x="150" y="496" class="s o">退回时创建修复任务，不覆盖原运行</text>
+<text x="130" y="430" class="s m">训练继续进行；制品就绪事件可异步送达。</text>
+</svg></div><figcaption><p><b>使用提示</b> 每条消息写载荷，而不是只写“调用”。用屏障条件解释评测为什么可以开始。</p><p class="limit"><b>局限</b> 单张时序图只描述一个场景。网络分区、重复消息和超时恢复应另画异常场景。</p></figcaption></figure>
+<details><summary>复制结构骨架：参与者与同步 / 异步消息</summary><pre><code>&lt;svg viewBox="0 0 1200 720" role="img" aria-labelledby="seq-t seq-d"&gt;
+  &lt;title id="seq-t"&gt;训练评测时序&lt;/title&gt;&lt;desc id="seq-d"&gt;六个参与者的消息与屏障。&lt;/desc&gt;
+  &lt;path d="M110 139V682" class="lifeline"/&gt;
+  &lt;rect x="100" y="151" width="20" height="46"/&gt;&lt;!-- 活跃区间 --&gt;
+  &lt;path d="M120 174H466" marker-end="url(#seq-solid)"/&gt;
+  &lt;path d="M292 235H462" stroke-dasharray="6 5" marker-end="url(#seq-open)"/&gt;
+  &lt;g id="handoff-barrier"&gt;&lt;rect .../&gt;&lt;text&gt;输入条件&lt;/text&gt;&lt;/g&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f05">
+<header class="plate-head"><div class="plate-no">05</div><div><h2>张量形状谱系：G / B / S / V</h2><p class="use"><b>何时用</b>　形状变化本身就是文档重点，尤其要追踪 batch、序列、视角和采样分组。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>每一行都保留维度名称；合并与展开处注明“改形状，不改语义”。</span><span>TENSOR / SHAPE LINEAGE</span></div><p class="scroll-hint">左右滑动查看完整形状谱系 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="张量形状谱系，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 690" role="img" aria-labelledby="a5-title a5-desc" xmlns="http://www.w3.org/2000/svg"><title id="a5-title">G B S V 张量形状谱系</title><desc id="a5-desc">B 个样本和每个样本 V 个视角进入视觉编码，得到 B V N C 的视觉 token，与 B S 文本 token 对齐并拼接。序列经过模型后按 B G 分组计算奖励与优势，再还原更新所需的二维布局。</desc><defs><marker id="a5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker></defs>
+<text x="28" y="38" class="st">不要只写 [B, S, C]</text><text x="28" y="62" class="s m">B：批大小　G：每题采样数　S：文本长度　V：视角数　N：单视角 patch 数　C：通道宽</text>
+<rect x="30" y="97" width="205" height="135" rx="7" class="panel"/><text x="50" y="125" class="h">图像批次</text><text x="50" y="153" class="h mono">images [B, V, H, W]</text><text x="50" y="179" class="b">V 可以因样本而异</text><text x="50" y="203" class="s m">此处示意 padded dense batch</text>
+<path d="M235 164H292" class="line" marker-end="url(#a5-arrow)"/><text x="264" y="151" text-anchor="middle" class="s">编码</text><path d="M352 116L402 164L352 212L302 164Z" class="box"/><text x="352" y="160" text-anchor="middle" class="b">ViT</text><text x="352" y="179" text-anchor="middle" class="xs m">共享权重</text>
+<path d="M402 164H460" class="line" marker-end="url(#a5-arrow)"/><rect x="466" y="97" width="227" height="135" rx="7" class="box"/><text x="486" y="125" class="h">视觉 token</text><text x="486" y="153" class="h mono">visual [B, V, N, C]</text><text x="486" y="179" class="b">保留 V 边界</text><text x="486" y="203" class="s m">mask 同时记录有效视角</text>
+<path d="M693 164H751" class="line" marker-end="url(#a5-arrow)"/><text x="722" y="151" text-anchor="middle" class="s">flatten</text><rect x="757" y="97" width="205" height="135" rx="7" class="panel"/><text x="777" y="125" class="h">合并视角与 patch</text><text x="777" y="153" class="h mono">visual [B, V·N, C]</text><text x="777" y="179" class="b">同步变换 visual_mask</text><text x="777" y="203" class="s m">禁止只 flatten 张量</text>
+<rect x="30" y="293" width="205" height="113" rx="7" class="soft"/><text x="50" y="322" class="h">文本与标签</text><text x="50" y="350" class="h mono">tokens [B, S]</text><text x="50" y="376" class="b mono">text_mask [B, S]</text><text x="50" y="397" class="s m">padding 位置不计损失</text>
+<path d="M859 232V286H890V314" class="line" marker-end="url(#a5-arrow)"/><path d="M235 350H884" class="line" marker-end="url(#a5-arrow)"/>
+<rect x="896" y="272" width="272" height="151" rx="7" class="panel"/><text x="916" y="301" class="h">构造多模态序列</text><text x="916" y="329" class="h mono">inputs [B, V·N + S, C]</text><text x="916" y="355" class="b mono">attention [B, V·N + S]</text><text x="916" y="381" class="b mono">labels [B, V·N + S]</text><text x="916" y="405" class="s m">视觉位置的 label 为 ignore_index</text>
+<path d="M1032 423V466" class="line" marker-end="url(#a5-arrow)"/><text x="1045" y="448" class="s">VLM forward</text><rect x="896" y="472" width="272" height="96" rx="7" class="box"/><text x="916" y="502" class="h">响应分布</text><text x="916" y="530" class="h mono">logits [B, S, vocab]</text><text x="916" y="552" class="s m">仅选择回答区间计算 loss</text>
+<rect x="524" y="468" width="290" height="136" rx="7" class="soft"/><text x="544" y="498" class="h">按生成组还原优势</text><text x="544" y="526" class="h mono">rewards [B, G]</text><text x="544" y="552" class="h mono">advantages [B, G]</text><text x="544" y="578" class="s m">同一题目的 G 个响应共享 baseline</text>
+<rect x="181" y="468" width="252" height="136" rx="7" class="box"/><text x="201" y="498" class="h">展开到训练批次</text><text x="201" y="526" class="h mono">A_flat [B·G]</text><text x="201" y="552" class="b">与 log_probs [B·G, S] 对齐</text><text x="201" y="578" class="s m">顺序必须来自同一 response_index</text>
+<path d="M896 520H820M524 536H439" class="line" marker-end="url(#a5-arrow)"/>
+<rect x="30" y="632" width="1138" height="35" rx="4" class="panel"/><text x="50" y="655" class="b"><tspan class="g">最小不变量：</tspan> 每次 reshape 都给出轴名；每个 mask、label、index 与主张量同步变换。</text>
+</svg></div><figcaption><p><b>使用提示</b> 张量图必须同时画 mask、label 或索引的变换。只画主张量会掩盖最常见的不对齐错误。</p><p class="limit"><b>局限</b> 为清楚展示轴关系，这里用 dense batch；packed sequence 和 ragged view 需要单独的结构。</p></figcaption></figure>
+<details><summary>复制结构骨架：形状标签与双输入汇聚</summary><pre><code>&lt;svg viewBox="0 0 1200 690" role="img" aria-labelledby="tensor-t tensor-d"&gt;
+  &lt;title id="tensor-t"&gt;张量形状谱系&lt;/title&gt;&lt;desc id="tensor-d"&gt;轴名、形状和 mask 同步变化。&lt;/desc&gt;
+  &lt;text&gt;&lt;tspan x="50" y="125"&gt;图像批次&lt;/tspan&gt;
+    &lt;tspan x="50" y="153"&gt;images [B, V, H, W]&lt;/tspan&gt;&lt;/text&gt;
+  &lt;path d="M859 232V286H890V314" marker-end="url(#tensor-arrow)"/&gt;
+  &lt;path d="M235 350H884" marker-end="url(#tensor-arrow)"/&gt;
+  &lt;text&gt;rewards [B, G] → advantages [B, G]&lt;/text&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f06">
+<header class="plate-head"><div class="plate-no">06</div><div><h2>多阶段数据量级流图（Sankey）</h2><p class="use"><b>何时用</b>　需要同时表达阶段、分流、损耗和数量级，而不只是“数据处理流程”。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>带宽按示例数量等比例绘制；损耗向下分流，主链继续向右。</span><span>FLOW / ILLUSTRATIVE COUNTS</span></div><p class="scroll-hint">左右滑动查看完整数据流 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="带示例数量的数据量级流图，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 650" role="img" aria-labelledby="a6-title a6-desc" xmlns="http://www.w3.org/2000/svg"><title id="a6-title">多阶段数据量级流图</title><desc id="a6-desc">示例一万条原始片段经过许可和解析筛选剩八千四百条，质量筛选后七千二百条，去重后六千条，最终训练五千二百条、验证四百条、测试四百条。所有数量是演示用虚构值。</desc><defs><linearGradient id="a6-main" x1="0" x2="1"><stop offset="0" stop-color="#276b54" stop-opacity=".24"/><stop offset="1" stop-color="#276b54" stop-opacity=".55"/></linearGradient><linearGradient id="a6-loss" x1="0" x2="1"><stop offset="0" stop-color="#b5633e" stop-opacity=".34"/><stop offset="1" stop-color="#b5633e" stop-opacity=".12"/></linearGradient></defs>
+<text x="28" y="38" class="st">一万条片段，最终留下什么？</text><text x="28" y="62" class="s o">以下数量均为版式演示的虚构值，不是真实测量结果。</text>
+<g class="h" text-anchor="middle"><text x="105" y="99">原始接入</text><text x="365" y="99">合规与解析</text><text x="625" y="99">质量与去重</text><text x="885" y="99">固定切分</text><text x="1090" y="99">使用去向</text></g>
+<rect x="45" y="145" width="120" height="240" rx="5" class="panel"/><text x="105" y="253" text-anchor="middle" class="h">10,000</text><text x="105" y="278" text-anchor="middle" class="b">原始片段</text><text x="105" y="302" text-anchor="middle" class="s m">100%</text>
+<path d="M165 145H205V176Q205 186 215 186H295V346H215Q205 346 205 356V385H165Z" fill="url(#a6-main)"/>
+<rect x="295" y="176" width="140" height="170" rx="5" class="box"/><text x="365" y="248" text-anchor="middle" class="h">8,400</text><text x="365" y="273" text-anchor="middle" class="b">可解析且许可明确</text><text x="365" y="298" text-anchor="middle" class="s m">84% 保留</text>
+<path d="M205 385H215Q225 385 235 398L295 452V498L225 405Q215 393 205 393Z" fill="url(#a6-loss)"/><rect x="295" y="452" width="140" height="46" rx="4" class="soft"/><text x="365" y="480" text-anchor="middle" class="b">剔除 1,600</text>
+<path d="M435 190H465Q475 190 475 202V207H555V329H475V335Q475 346 465 346H435Z" fill="url(#a6-main)"/>
+<rect x="555" y="207" width="140" height="122" rx="5" class="box"/><text x="625" y="257" text-anchor="middle" class="h">7,200</text><text x="625" y="281" text-anchor="middle" class="b">质量门槛通过</text><text x="625" y="305" text-anchor="middle" class="s m">72% 总量</text>
+<path d="M475 346V349Q475 361 487 374L555 434V468L477 388Q465 375 465 361V346Z" fill="url(#a6-loss)"/><rect x="555" y="434" width="140" height="46" rx="4" class="soft"/><text x="625" y="462" text-anchor="middle" class="b">剔除 1,200</text>
+<path d="M695 218H725Q735 218 735 229V238H815V316H735V320Q735 329 725 329H695Z" fill="url(#a6-main)"/>
+<rect x="815" y="238" width="140" height="78" rx="5" class="box"/><text x="885" y="273" text-anchor="middle" class="h">6,000</text><text x="885" y="297" text-anchor="middle" class="b">语义去重后</text>
+<path d="M735 329V336Q735 347 747 356L815 406V440L737 370Q725 359 725 347V329Z" fill="url(#a6-loss)"/><rect x="815" y="406" width="140" height="46" rx="4" class="soft"/><text x="885" y="434" text-anchor="middle" class="b">去重 1,200</text>
+<path d="M955 242H975Q985 242 985 231V157H1025V365H985V307Q985 297 975 297H955Z" fill="url(#a6-main)"/>
+<rect x="1025" y="157" width="130" height="208" rx="5" class="panel"/><text x="1090" y="191" text-anchor="middle" class="h">训练 5,200</text><text x="1090" y="219" text-anchor="middle" class="b">验证 400</text><text x="1090" y="247" text-anchor="middle" class="b">测试 400</text><path d="M1043 273H1137M1043 307H1137" class="guide"/><text x="1090" y="292" text-anchor="middle" class="s m">同题不跨切分</text><text x="1090" y="339" text-anchor="middle" class="s g">切分清单冻结</text>
+<path d="M985 365V379Q985 389 997 389H1025V407H997Q985 407 985 417V365Z" class="soft"/>
+<text x="45" y="430" class="h g">损耗不是脚注</text><text x="45" y="458" class="b">每条剔除记录 stage、reason_code、source_id。</text><text x="45" y="484" class="b">保留数量满足：10,000 − 1,600 − 1,200 − 1,200 = 6,000。</text><text x="45" y="516" class="s m">绘制时用同一比例尺，另用文字给出精确值，避免只凭面积猜数。</text>
+<path d="M45 555H1155" class="guide"/><text x="45" y="583" class="h">读图顺序</text><text x="130" y="583" class="b">主流看保留率，橙色流看损耗，最终切分看数据泄漏防护。</text><text x="45" y="612" class="s m">Sankey 的宽度承载信息，因此不能为迁就容器而随意压缩或重排。</text>
+</svg></div><figcaption><p><b>使用提示</b> 数量用统一单位，入口和出口要能对账。带宽之外再放数字，保证色弱与打印场景可读。</p><p class="limit"><b>局限</b> 这里的数量是虚构示例；该图也不能表达时间顺序、并行任务和多种独立单位。</p></figcaption></figure>
+<details><summary>复制结构骨架：等比例流带与损耗分流</summary><pre><code>&lt;svg viewBox="0 0 1200 650" role="img" aria-labelledby="flow-t flow-d"&gt;
+  &lt;title id="flow-t"&gt;数据量级流图&lt;/title&gt;&lt;desc id="flow-d"&gt;数量均为虚构示例，主流与损耗可对账。&lt;/desc&gt;
+  &lt;path d="M165 145H205V176Q205 186 215 186H295V346H215Q205 346 205 356V385H165Z" fill="url(#flow-main)"/&gt;
+  &lt;rect x="295" y="176" width="140" height="170"/&gt;
+  &lt;text&gt;8,400 · 可解析且许可明确&lt;/text&gt;
+  &lt;path d="M205 385H215Q225 385 235 398L295 452V498L225 405Q215 393 205 393Z" fill="url(#flow-loss)"/&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f07">
+<header class="plate-head"><div class="plate-no">07</div><div><h2>带重试、恢复与人工接管的状态机</h2><p class="use"><b>何时用</b>　失败后的行为比成功路径更复杂，需要明确重试上限、幂等检查与最终状态。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>圆角矩形是状态，边上的文字是触发事件；橙色路径需要留下人工记录。</span><span>STATE / RETRY / RECOVERY</span></div><p class="scroll-hint">左右滑动查看完整状态机 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="带重试恢复的状态机，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 660" role="img" aria-labelledby="a7-title a7-desc" xmlns="http://www.w3.org/2000/svg"><title id="a7-title">重试恢复与人工接管状态机</title><desc id="a7-desc">待执行状态进入准备，再进入执行。临时错误在预算内退避重试，永久错误进入失败。恢复先检查幂等键，再决定继续或人工接管。人工接管可以批准恢复或终止。</desc><defs><marker id="a7-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker><marker id="a7-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b5633e"/></marker></defs>
+<text x="28" y="38" class="st">重试不是回到原点</text><text x="28" y="62" class="s m">恢复前必须重新读取当前状态；任何状态都不应靠“再试一次”隐式跳过权限。</text>
+<circle cx="58" cy="204" r="12" class="box"/><path d="M70 204H132" class="line" marker-end="url(#a7-arrow)"/>
+<rect x="138" y="163" width="150" height="82" rx="41" class="panel"/><text x="213" y="198" text-anchor="middle" class="h">待执行</text><text x="213" y="222" text-anchor="middle" class="s m">queued</text><path d="M288 204H355" class="line" marker-end="url(#a7-arrow)"/><text x="321" y="191" text-anchor="middle" class="s">资源就绪</text>
+<rect x="361" y="163" width="150" height="82" rx="7" class="box"/><text x="436" y="198" text-anchor="middle" class="h">准备</text><text x="436" y="222" text-anchor="middle" class="s m">校验 + 租约</text><path d="M511 204H578" class="line" marker-end="url(#a7-arrow)"/><text x="544" y="191" text-anchor="middle" class="s">开始动作</text>
+<rect x="584" y="163" width="150" height="82" rx="7" class="box"/><text x="659" y="198" text-anchor="middle" class="h">执行中</text><text x="659" y="222" text-anchor="middle" class="s m">running</text><path d="M734 204H801" class="line" marker-end="url(#a7-arrow)"/><text x="767" y="191" text-anchor="middle" class="s">提交成功</text>
+<rect x="807" y="163" width="150" height="82" rx="41" class="panel"/><text x="882" y="198" text-anchor="middle" class="h">已完成</text><text x="882" y="222" text-anchor="middle" class="s m">succeeded</text><circle cx="1014" cy="204" r="15" class="box"/><circle cx="1014" cy="204" r="8" class="box"/><path d="M957 204H993" class="line"/>
+<path d="M659 245V313H585" class="line hot" marker-end="url(#a7-warm)"/><text x="674" y="282" class="b o">临时错误</text>
+<rect x="360" y="284" width="219" height="94" rx="7" class="soft"/><text x="470" y="314" text-anchor="middle" class="h">退避等待</text><text x="470" y="340" text-anchor="middle" class="b">attempt + 1 ≤ max_attempts</text><text x="470" y="362" text-anchor="middle" class="s m">指数退避 + jitter</text>
+<path d="M470 284V126H659V157" class="line dash" marker-end="url(#a7-arrow)"/><text x="565" y="116" text-anchor="middle" class="s">超时后重试，仍使用同一幂等键</text>
+<path d="M360 331H250V377" class="line hot" marker-end="url(#a7-warm)"/><text x="261" y="322" class="s o">重试耗尽</text>
+<rect x="125" y="383" width="250" height="96" rx="7" class="soft"/><text x="250" y="415" text-anchor="middle" class="h">待恢复</text><text x="250" y="439" text-anchor="middle" class="b">读取事件日志 + 当前外部状态</text><text x="250" y="462" text-anchor="middle" class="s m">不是盲目重新执行</text>
+<path d="M584 234H505V509H381" class="line hot" marker-end="url(#a7-warm)"/><text x="515" y="480" class="s o">永久错误 / 越权</text><rect x="125" y="503" width="250" height="79" rx="39" class="soft"/><text x="250" y="535" text-anchor="middle" class="h">失败终态</text><text x="250" y="559" text-anchor="middle" class="s m">failed · 保留诊断与补偿状态</text>
+<path d="M375 431H464" class="line" marker-end="url(#a7-arrow)"/><path d="M540 384L616 431L540 478L464 431Z" class="panel"/><text x="540" y="426" text-anchor="middle" class="h">副作用已发生？</text><text x="540" y="449" text-anchor="middle" class="s m">查询幂等记录</text>
+<path d="M540 384V326H584" class="line" marker-end="url(#a7-arrow)"/><text x="551" y="366" class="s">否，可再准备</text><path d="M616 431H699" class="line hot" marker-end="url(#a7-warm)"/><text x="636" y="419" class="s o">无法确定</text>
+<rect x="705" y="383" width="206" height="96" rx="7" class="soft"/><text x="808" y="415" text-anchor="middle" class="h">人工接管</text><text x="808" y="439" text-anchor="middle" class="b">展示动作、影响与最近证据</text><text x="808" y="462" text-anchor="middle" class="s m">批准、修改范围或终止</text>
+<path d="M911 431H1023V245" class="line" marker-end="url(#a7-arrow)"/><text x="934" y="418" class="s">确认已完成</text><path d="M808 383V289H882V251" class="line dash" marker-end="url(#a7-arrow)"/><text x="820" y="280" class="s">批准恢复</text><path d="M911 459H1064V622H375" class="line hot" marker-end="url(#a7-warm)"/><text x="763" y="612" class="s o">终止或永久失败</text>
+<rect x="905" y="513" width="250" height="76" rx="7" class="panel"/><text x="925" y="541" class="h">所有路径都写状态历史</text><text x="925" y="566" class="s m">事件、操作者、策略版本、原因</text>
+</svg></div><figcaption><p><b>使用提示</b> 边上写事件与守卫条件，状态框里只写稳定事实。恢复路径必须重新确认外部副作用。</p><p class="limit"><b>局限</b> 状态机隐藏了并发实例之间的竞争；多 worker 场景还需租约与 fencing token 设计。</p></figcaption></figure>
+<details><summary>复制结构骨架：状态、守卫与终态</summary><pre><code>&lt;svg viewBox="0 0 1200 660" role="img" aria-labelledby="state-t state-d"&gt;
+  &lt;title id="state-t"&gt;恢复状态机&lt;/title&gt;&lt;desc id="state-d"&gt;状态、触发事件、守卫和终态。&lt;/desc&gt;
+  &lt;g id="running"&gt;&lt;rect x="584" y="163" width="150" height="82" rx="7"/&gt;&lt;text&gt;执行中&lt;/text&gt;&lt;/g&gt;
+  &lt;path d="M659 245V313H585" marker-end="url(#state-warm)"/&gt;
+  &lt;text x="674" y="282"&gt;临时错误&lt;/text&gt;
+  &lt;path d="M470 284V126H659V157" stroke-dasharray="6 5"/&gt;
+  &lt;text&gt;attempt + 1 ≤ max_attempts&lt;/text&gt;
+  &lt;circle cx="1014" cy="204" r="15"/&gt;&lt;circle cx="1014" cy="204" r="8"/&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f08">
+<header class="plate-head"><div class="plate-no">08</div><div><h2>带依赖、里程碑与退出条件的路线图</h2><p class="use"><b>何时用</b>　工作可以并行，但阶段推进受前置产物和验收条件约束。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>横条是工作窗口，菱形是里程碑，箭头只连接真正的依赖。</span><span>ROADMAP / DEPENDENCIES</span></div><p class="scroll-hint">左右滑动查看完整路线图 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="带依赖关系的路线图，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 650" role="img" aria-labelledby="a8-title a8-desc" xmlns="http://www.w3.org/2000/svg"><title id="a8-title">带依赖与退出条件的实施路线图</title><desc id="a8-desc">八周示例路线中，契约和基线先开始，恢复机制依赖契约，影子运行依赖恢复与评测集，灰度在评审里程碑之后开始。周数是虚构演示，不是进度承诺。</desc><defs><marker id="a8-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b5633e"/></marker></defs>
+<text x="28" y="38" class="st">先定义完成，再安排开始</text><text x="28" y="62" class="s o">周数与长度均为排版权式示例，不是实际计划或工期承诺。</text>
+<g class="s m" text-anchor="middle"><text x="344" y="99">W1</text><text x="454" y="99">W2</text><text x="564" y="99">W3</text><text x="674" y="99">W4</text><text x="784" y="99">W5</text><text x="894" y="99">W6</text><text x="1004" y="99">W7</text><text x="1114" y="99">W8</text></g>
+<g class="guide"><path d="M289 116V526M399 116V526M509 116V526M619 116V526M729 116V526M839 116V526M949 116V526M1059 116V526M1169 116V526"/></g>
+<g class="h"><text x="35" y="161">任务契约</text><text x="35" y="221">离线基线</text><text x="35" y="281">状态与恢复</text><text x="35" y="341">切片评测集</text><text x="35" y="401">影子运行</text><text x="35" y="461">受控灰度</text></g>
+<g class="s m"><text x="35" y="182">owner / scope / stop</text><text x="35" y="242">固定输入与对照</text><text x="35" y="302">幂等 / 重放 / 回滚</text><text x="35" y="362">覆盖真实失败类型</text><text x="35" y="422">只观察，不执行副作用</text><text x="35" y="482">小流量 + 明确回退</text></g>
+<rect x="289" y="138" width="220" height="30" rx="4" class="box"/><rect x="289" y="198" width="330" height="30" rx="4" class="panel"/><rect x="399" y="258" width="330" height="30" rx="4" class="box"/><rect x="509" y="318" width="220" height="30" rx="4" class="panel"/><rect x="729" y="378" width="220" height="30" rx="4" class="box"/><rect x="949" y="438" width="220" height="30" rx="4" class="soft"/>
+<g class="s"><text x="300" y="158">冻结契约 v1</text><text x="300" y="218">得到可复现基线</text><text x="410" y="278">故障注入通过</text><text x="520" y="338">覆盖矩阵有分母</text><text x="740" y="398">对照差异可解释</text><text x="960" y="458">证据完整后放量</text></g>
+<path d="M509 153H529V258H393" class="line hot" marker-end="url(#a8-arrow)"/><path d="M729 273H749V378H723" class="line hot" marker-end="url(#a8-arrow)"/><path d="M729 333H779V372" class="line hot" marker-end="url(#a8-arrow)"/>
+<path d="M949 393H979V438H943" class="line hot" marker-end="url(#a8-arrow)"/>
+<path d="M984 477L1004 497L984 517L964 497Z" class="soft"/><text x="984" y="501" text-anchor="middle" class="h o">审</text><text x="1020" y="503" class="b o">M3 灰度评审</text>
+<path d="M509 124L519 134L509 144L499 134Z" class="soft"/><text x="527" y="130" class="s o">M1 契约冻结</text><path d="M729 244L739 254L729 264L719 254Z" class="soft"/>
+<rect x="289" y="551" width="880" height="67" rx="7" class="panel"/><text x="310" y="578" class="h">退出条件示例</text><text x="310" y="601" class="b">恢复：无重复副作用　·　影子：所有主要差异有归因　·　灰度：回退开关已演练</text>
+</svg></div><figcaption><p><b>使用提示</b> 把“功能做完”改成可检查的退出条件。只有真正阻塞后续工作的关系才画依赖线。</p><p class="limit"><b>局限</b> 周数均为虚构示例；甘特条不能证明资源充足，也不能替代关键路径计算。</p></figcaption></figure>
+<details><summary>复制结构骨架：时间网格与依赖线</summary><pre><code>&lt;svg viewBox="0 0 1200 650" role="img" aria-labelledby="road-t road-d"&gt;
+  &lt;title id="road-t"&gt;依赖路线图&lt;/title&gt;&lt;desc id="road-d"&gt;周数仅为虚构示例。&lt;/desc&gt;
+  &lt;path d="M289 116V526M399 116V526" class="time-grid"/&gt;
+  &lt;rect x="289" y="138" width="220" height="30" rx="4"/&gt;
+  &lt;text x="300" y="158"&gt;冻结契约 v1&lt;/text&gt;
+  &lt;path d="M509 153H529V258H393" marker-end="url(#road-arrow)"/&gt;
+  &lt;path d="M984 477L1004 497L984 517L964 497Z"/&gt;&lt;!-- 里程碑 --&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f09">
+<header class="plate-head"><div class="plate-no">09</div><div><h2>评测矩阵：切片、覆盖与严重性</h2><p class="use"><b>何时用</b>　需要比较多个模型在多个场景上的差异，同时显示样本量和未覆盖单元。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>圆内数字是示例通过率；纹理和符号同时表达水平，不依赖颜色单独编码。</span><span>MATRIX / ILLUSTRATIVE SCORES</span></div><p class="scroll-hint">左右滑动查看完整评测矩阵 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="带样本量的评测热图，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 650" role="img" aria-labelledby="a9-title a9-desc" xmlns="http://www.w3.org/2000/svg"><title id="a9-title">多模型多切片评测矩阵热图</title><desc id="a9-desc">模型甲乙丙在常规、遮挡、夜间、长尾和指令冲突切片上的虚构通过率。每个单元有数值、符号和样本量，空白斜线代表未覆盖。右侧展示加权总分可能掩盖的风险。</desc><defs><pattern id="a9-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#6b7a70" stroke-width="2" opacity=".25"/></pattern></defs>
+<text x="28" y="38" class="st">平均分不能替代失败切片</text><text x="28" y="62" class="s o">以下分数和样本量均为虚构示例，不是真实评测结果，也不代表任何实际模型。</text>
+<g class="h" text-anchor="middle"><text x="260" y="111">常规输入</text><text x="405" y="111">遮挡</text><text x="550" y="111">低照度</text><text x="695" y="111">长尾目标</text><text x="840" y="111">指令冲突</text></g><g class="h"><text x="52" y="180">模型甲</text><text x="52" y="270">模型乙</text><text x="52" y="360">模型丙</text><text x="52" y="450">规则基线</text></g>
+<g class="s m"><text x="52" y="201">n = 3,200</text><text x="52" y="291">n = 3,200</text><text x="52" y="381">n = 3,200</text><text x="52" y="471">n = 3,200</text></g>
+<g text-anchor="middle"><g><rect x="195" y="140" width="130" height="70" rx="5" class="panel"/><text x="260" y="174" class="h">92 ✓</text><text x="260" y="195" class="s m">n=640</text><rect x="340" y="140" width="130" height="70" rx="5" class="panel"/><text x="405" y="174" class="h">84 ✓</text><text x="405" y="195" class="s m">n=640</text><rect x="485" y="140" width="130" height="70" rx="5" class="panel"/><text x="550" y="174" class="h">81 ~</text><text x="550" y="195" class="s m">n=640</text><rect x="630" y="140" width="130" height="70" rx="5" class="soft"/><text x="695" y="174" class="h">61 !</text><text x="695" y="195" class="s m">n=640</text><rect x="775" y="140" width="130" height="70" rx="5" class="soft"/><text x="840" y="174" class="h">67 !</text><text x="840" y="195" class="s m">n=640</text></g>
+<g><rect x="195" y="230" width="130" height="70" rx="5" class="panel"/><text x="260" y="264" class="h">89 ✓</text><text x="260" y="285" class="s m">n=640</text><rect x="340" y="230" width="130" height="70" rx="5" class="panel"/><text x="405" y="264" class="h">86 ✓</text><text x="405" y="285" class="s m">n=640</text><rect x="485" y="230" width="130" height="70" rx="5" class="panel"/><text x="550" y="264" class="h">85 ✓</text><text x="550" y="285" class="s m">n=640</text><rect x="630" y="230" width="130" height="70" rx="5" class="panel"/><text x="695" y="264" class="h">74 ~</text><text x="695" y="285" class="s m">n=640</text><rect x="775" y="230" width="130" height="70" rx="5" class="soft"/><text x="840" y="264" class="h">58 !</text><text x="840" y="285" class="s m">n=640</text></g>
+<g><rect x="195" y="320" width="130" height="70" rx="5" class="panel"/><text x="260" y="354" class="h">87 ✓</text><text x="260" y="375" class="s m">n=640</text><rect x="340" y="320" width="130" height="70" rx="5" class="soft"/><text x="405" y="354" class="h">69 !</text><text x="405" y="375" class="s m">n=640</text><rect x="485" y="320" width="130" height="70" rx="5" class="soft"/><text x="550" y="354" class="h">63 !</text><text x="550" y="375" class="s m">n=640</text><rect x="630" y="320" width="130" height="70" rx="5" class="panel"/><text x="695" y="354" class="h">78 ~</text><text x="695" y="375" class="s m">n=640</text><rect x="775" y="320" width="130" height="70" rx="5" class="panel"/><text x="840" y="354" class="h">83 ✓</text><text x="840" y="375" class="s m">n=640</text></g>
+<g><rect x="195" y="410" width="130" height="70" rx="5" class="panel"/><text x="260" y="444" class="h">73 ~</text><text x="260" y="465" class="s m">n=640</text><rect x="340" y="410" width="130" height="70" rx="5" class="panel"/><text x="405" y="444" class="h">71 ~</text><text x="405" y="465" class="s m">n=640</text><rect x="485" y="410" width="130" height="70" rx="5" class="soft"/><text x="550" y="444" class="h">44 !</text><text x="550" y="465" class="s m">n=640</text><rect x="630" y="410" width="130" height="70" rx="5" class="soft"/><text x="695" y="444" class="h">52 !</text><text x="695" y="465" class="s m">n=640</text><rect x="775" y="410" width="130" height="70" rx="5" fill="url(#a9-hatch)" stroke="#6b7a70"/><text x="840" y="444" class="h">— 未覆盖</text><text x="840" y="465" class="s m">不能按 0 分计</text></g></g>
+<rect x="950" y="103" width="215" height="377" rx="8" class="panel"/><text x="970" y="136" class="h">读数规则</text><circle cx="981" cy="167" r="5" class="box"/><text x="998" y="172" class="b">✓ ≥ 85：相对稳定</text><circle cx="981" cy="207" r="5" class="box"/><text x="998" y="212" class="b">~ 70–84：需看区间</text><circle cx="981" cy="247" r="5" class="soft"/><text x="998" y="252" class="b">! &lt; 70：优先诊断</text><rect x="974" y="273" width="14" height="14" fill="url(#a9-hatch)" stroke="#6b7a70"/><text x="998" y="285" class="b">斜线：没有数据</text><text x="970" y="327" class="b">单元内必须同时给：</text><text x="970" y="353" class="b">数值 + 符号 + 分母</text><text x="970" y="394" class="s m">阈值只是本图的演示规则。</text><text x="970" y="420" class="s m">正式评测还应给出置信区间、</text><text x="970" y="442" class="s m">数据版本与统计检验方法。</text>
+<path d="M195 514H905" class="guide"/><text x="195" y="545" class="h g">改进顺序：先补覆盖，再看高风险切片，最后比较总体均值。</text><text x="195" y="576" class="b">样本量不同则不能直接比较颜色；缺失不能填零；同一测试集不应反复用于调参。</text><text x="195" y="609" class="s m">实际报告应保留每条失败的标识，使矩阵单元可以下钻到原始样本。</text>
+</svg></div><figcaption><p><b>使用提示</b> 数值、符号、纹理共同编码。每个单元给分母，缺失用斜线，不把缺失合并进均值。</p><p class="limit"><b>局限</b> 分数与样本量都是虚构示例；热图不呈现显著性、样本重叠和误差来源。</p></figcaption></figure>
+<details><summary>复制结构骨架：多通道热图单元</summary><pre><code>&lt;svg viewBox="0 0 1200 650" role="img" aria-labelledby="matrix-t matrix-d"&gt;
+  &lt;title id="matrix-t"&gt;评测矩阵&lt;/title&gt;&lt;desc id="matrix-d"&gt;虚构数值，包含符号、分母与缺失纹理。&lt;/desc&gt;
+  &lt;defs&gt;&lt;pattern id="matrix-hatch" width="8" height="8" ...&gt;...&lt;/pattern&gt;&lt;/defs&gt;
+  &lt;g id="model-a-low-light"&gt;&lt;rect .../&gt;
+    &lt;text x="550" y="174"&gt;81 ~&lt;/text&gt;&lt;text x="550" y="195"&gt;n=640&lt;/text&gt;&lt;/g&gt;
+  &lt;rect fill="url(#matrix-hatch)" .../&gt;&lt;text&gt;— 未覆盖&lt;/text&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f10">
+<header class="plate-head"><div class="plate-no">10</div><div><h2>径向与树状混合的主题地图</h2><p class="use"><b>何时用</b>　一个中心概念连接多个职责域，每个域还需要展开为可执行检查项。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>中心表达主题，六条主枝表达职责，末端节点是检查动作。</span><span>MINDMAP / 6 BRANCHES</span></div><p class="scroll-hint">左右滑动查看完整主题地图 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="结构化主题地图，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 820" role="img" aria-labelledby="a10-title a10-desc" xmlns="http://www.w3.org/2000/svg"><title id="a10-title">模型上线准备的结构化主题地图</title><desc id="a10-desc">上线准备位于中心，连接目标契约、数据边界、运行保护、评测证据、观测恢复和组织责任六个分支。每个分支有三个检查项。</desc>
+<text x="28" y="38" class="st">上线准备是一张关系网，不是工具清单</text><text x="28" y="62" class="s m">中心问题：发生什么时，我们知道该继续、回退，还是停止？</text>
+<path d="M475 370C389 317 363 231 299 185M487 352C470 274 465 219 430 161M709 352C751 278 774 222 829 172M730 382C825 341 893 304 938 251M478 451C400 500 361 559 299 601M706 457C768 520 809 570 871 616" class="line thin"/>
+<path d="M489 458C483 538 484 606 467 665" class="line dot"/>
+<rect x="463" y="338" width="274" height="136" rx="68" class="soft"/><text x="600" y="389" text-anchor="middle" class="st">上线准备</text><text x="600" y="420" text-anchor="middle" class="b">Release readiness</text><text x="600" y="446" text-anchor="middle" class="s m">目标 / 风险 / 证据 / 责任</text>
+<rect x="80" y="106" width="250" height="93" rx="7" class="panel"/><text x="105" y="137" class="h">目标契约</text><text x="105" y="161" class="b">用户价值 / 非目标</text><text x="105" y="183" class="s m">成功与停止条件</text><rect x="36" y="214" width="145" height="42" rx="4" class="box"/><text x="108" y="240" text-anchor="middle" class="b">谁是受影响用户</text><rect x="198" y="214" width="174" height="42" rx="4" class="box"/><text x="285" y="240" text-anchor="middle" class="b">什么情况下不用</text><path d="M180 199V207M285 199V207" class="guide"/>
+<rect x="352" y="81" width="238" height="86" rx="7" class="panel"/><text x="377" y="112" class="h">数据边界</text><text x="377" y="136" class="b">来源 / 许可 / 保留期</text><text x="377" y="156" class="s m">训练与运行数据分开治理</text><rect x="365" y="179" width="100" height="39" rx="4" class="box"/><text x="415" y="204" text-anchor="middle" class="s">来源可追</text><rect x="480" y="179" width="100" height="39" rx="4" class="box"/><text x="530" y="204" text-anchor="middle" class="s">删除可达</text>
+<rect x="730" y="85" width="250" height="92" rx="7" class="panel"/><text x="755" y="116" class="h">运行保护</text><text x="755" y="140" class="b">权限 / 预算 / 沙箱</text><text x="755" y="162" class="s m">模型之外的宿主强制执行</text><rect x="719" y="190" width="121" height="41" rx="4" class="box"/><text x="779" y="216" text-anchor="middle" class="s">最小权限</text><rect x="855" y="190" width="121" height="41" rx="4" class="box"/><text x="915" y="216" text-anchor="middle" class="s">不可逆审批</text>
+<rect x="905" y="250" width="250" height="95" rx="7" class="panel"/><text x="930" y="281" class="h">观测与恢复</text><text x="930" y="305" class="b">轨迹 / 告警 / 回退</text><text x="930" y="327" class="s m">从告警到动作有明确路径</text><rect x="942" y="361" width="188" height="42" rx="4" class="box"/><text x="1036" y="387" text-anchor="middle" class="b">回退开关已经演练</text><path d="M1030 345V355" class="guide"/>
+<rect x="735" y="594" width="251" height="94" rx="7" class="panel"/><text x="760" y="625" class="h">评测证据</text><text x="760" y="649" class="b">总体 / 切片 / 人工复核</text><text x="760" y="671" class="s m">结果绑定模型与数据版本</text><rect x="686" y="705" width="135" height="41" rx="4" class="box"/><text x="753" y="731" text-anchor="middle" class="s">失败可下钻</text><rect x="837" y="705" width="135" height="41" rx="4" class="box"/><text x="904" y="731" text-anchor="middle" class="s">缺失不填零</text>
+<rect x="346" y="659" width="250" height="92" rx="7" class="soft"/><text x="371" y="690" class="h">组织责任</text><text x="371" y="714" class="b">owner / 值班 / 审批</text><text x="371" y="736" class="s m">决定由谁做，升级到谁</text>
+<rect x="80" y="573" width="250" height="94" rx="7" class="panel"/><text x="105" y="604" class="h">变更与退役</text><text x="105" y="628" class="b">灰度 / 回滚 / 下线</text><text x="105" y="650" class="s m">旧路径必须有退出方案</text><rect x="45" y="684" width="135" height="41" rx="4" class="box"/><text x="112" y="710" text-anchor="middle" class="s">灰度可停止</text><rect x="197" y="684" width="135" height="41" rx="4" class="box"/><text x="264" y="710" text-anchor="middle" class="s">旧机制可删除</text>
+<rect x="856" y="463" width="287" height="74" rx="7" class="soft"/><text x="876" y="491" class="h o">跨枝约束：同一份发布证据</text><text x="876" y="516" class="b">任何分支变更都重新确认受影响检查项。</text><path d="M737 420H850V457" class="line hot dash"/>
+</svg></div><figcaption><p><b>使用提示</b> 主枝回答职责分类，叶子写检查动作。连线只表达从属，跨枝约束另用虚线并注明语义。</p><p class="limit"><b>局限</b> 径向布局不擅长严格顺序与大量交叉引用；层级超过三层应改为缩进树。</p></figcaption></figure>
+<details><summary>复制结构骨架：曲线主枝与分组叶子</summary><pre><code>&lt;svg viewBox="0 0 1200 820" role="img" aria-labelledby="map-t map-d"&gt;
+  &lt;title id="map-t"&gt;上线准备主题地图&lt;/title&gt;&lt;desc id="map-d"&gt;六个职责分支及检查项。&lt;/desc&gt;
+  &lt;rect x="463" y="338" width="274" height="136" rx="68"/&gt;
+  &lt;path d="M475 370C389 317 363 231 299 185"/&gt;
+  &lt;g id="data-boundary"&gt;&lt;rect .../&gt;&lt;text&gt;数据边界&lt;/text&gt;
+    &lt;g id="data-provenance"&gt;...&lt;/g&gt;&lt;/g&gt;
+  &lt;path d="M737 420H850V457" stroke-dasharray="6 5"/&gt;&lt;!-- 跨枝约束 --&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f11">
+<header class="plate-head"><div class="plate-no">11</div><div><h2>实验实体关系与数据血缘</h2><p class="use"><b>何时用</b>　需要说清主键、外键、基数，以及报告如何追溯到不可变输入。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>PK 是主键，FK 是外键；1:N 写在连线两端，版本字段不可省略。</span><span>SCHEMA / TRACEABILITY</span></div><p class="scroll-hint">左右滑动查看完整数据模型 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="实验实体关系图，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 740" role="img" aria-labelledby="a11-title a11-desc" xmlns="http://www.w3.org/2000/svg"><title id="a11-title">实验实体关系和数据血缘</title><desc id="a11-desc">实验配置产生多次运行，每次运行引用一个数据清单和多个检查点，并产生多个切片评测。报告聚合评测结果并引用制品摘要。图中标出主键、外键、一对多关系和不可变约束。</desc><defs><marker id="a11-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker></defs>
+<text x="28" y="38" class="st">从报告反查每一个输入版本</text><text x="28" y="62" class="s m">这是逻辑数据模型，不要求与特定数据库的物理表一一对应。</text>
+<rect x="45" y="103" width="290" height="207" rx="6" class="box"/><path d="M45 143H335" class="guide"/><text x="65" y="130" class="h">experiment 实验配置</text><text x="65" y="171" class="b mono">PK  experiment_id</text><text x="65" y="198" class="b mono">　　config_digest</text><text x="65" y="225" class="b mono">FK  owner_id</text><text x="65" y="252" class="b mono">　　created_at</text><text x="65" y="282" class="s m">同一 digest 不静默改变语义</text>
+<rect x="450" y="103" width="310" height="239" rx="6" class="box"/><path d="M450 143H760" class="guide"/><text x="470" y="130" class="h">run 一次执行</text><text x="470" y="171" class="b mono">PK  run_id</text><text x="470" y="198" class="b mono">FK  experiment_id</text><text x="470" y="225" class="b mono">FK  dataset_manifest_id</text><text x="470" y="252" class="b mono">　　status / started_at</text><text x="470" y="279" class="b mono">　　code_revision</text><text x="470" y="311" class="s m">状态历史另存事件，不覆盖轨迹</text>
+<rect x="866" y="103" width="285" height="206" rx="6" class="box"/><path d="M866 143H1151" class="guide"/><text x="886" y="130" class="h">checkpoint 检查点</text><text x="886" y="171" class="b mono">PK  checkpoint_id</text><text x="886" y="198" class="b mono">FK  run_id</text><text x="886" y="225" class="b mono">　　step / weights_digest</text><text x="886" y="252" class="b mono">　　optimizer_digest</text><text x="886" y="282" class="s m">内容寻址，不允许原地覆盖</text>
+<path d="M335 198H444" class="line"/><text x="347" y="184" class="h g">1</text><text x="423" y="184" class="h g">N</text><text x="389" y="220" text-anchor="middle" class="s m">产生多次运行</text><path d="M760 208H860" class="line"/><text x="772" y="194" class="h g">1</text><text x="838" y="194" class="h g">N</text>
+<rect x="45" y="421" width="290" height="215" rx="6" class="panel"/><path d="M45 461H335" class="guide"/><text x="65" y="448" class="h">dataset_manifest 数据清单</text><text x="65" y="489" class="b mono">PK  dataset_manifest_id</text><text x="65" y="516" class="b mono">　　split_digest</text><text x="65" y="543" class="b mono">　　license_scope</text><text x="65" y="570" class="b mono">　　source_range</text><text x="65" y="602" class="s m">清单冻结后才允许启动运行</text>
+<path d="M335 500H392V299H444" class="line"/><text x="350" y="488" class="h g">1</text><text x="421" y="289" class="h g">N</text>
+<rect x="450" y="421" width="310" height="215" rx="6" class="panel"/><path d="M450 461H760" class="guide"/><text x="470" y="448" class="h">slice_result 切片结果</text><text x="470" y="489" class="b mono">PK  slice_result_id</text><text x="470" y="516" class="b mono">FK  run_id / slice_id</text><text x="470" y="543" class="b mono">　　metric / denominator</text><text x="470" y="570" class="b mono">　　confidence_interval</text><text x="470" y="602" class="s m">缺失结果与失败结果分开记录</text>
+<path d="M605 342V415" class="line"/><text x="616" y="365" class="h g">1</text><text x="616" y="405" class="h g">N</text>
+<rect x="866" y="421" width="285" height="215" rx="6" class="soft"/><path d="M866 461H1151" class="guide"/><text x="886" y="448" class="h">report 评审报告</text><text x="886" y="489" class="b mono">PK  report_id</text><text x="886" y="516" class="b mono">FK  run_id</text><text x="886" y="543" class="b mono">　　decision / reviewer_id</text><text x="886" y="570" class="b mono">　　evidence_bundle_digest</text><text x="886" y="602" class="s m">报告只引用证据，不替代证据</text>
+<path d="M760 526H860" class="line"/><text x="772" y="512" class="h g">N</text><text x="838" y="512" class="h g">1</text><path d="M1008 309V415" class="line dot"/><text x="1020" y="369" class="s m">选用 checkpoint</text>
+<path d="M190 421V377H1080V315" class="line hot dash" marker-end="url(#a11-arrow)"/><text x="635" y="367" text-anchor="middle" class="b o">血缘校验：报告 → 运行 → 数据清单 / 检查点</text>
+<rect x="45" y="674" width="1106" height="39" rx="4" class="panel"/><text x="65" y="699" class="b"><tspan class="g">约束示例：</tspan> 删除实验配置不等于删除审计证据；级联策略必须按数据保留规则单独定义。</text>
+</svg></div><figcaption><p><b>使用提示</b> 只展示支撑问题所需的字段，优先键、版本、基数和不可变约束。字段字典放在表格补充。</p><p class="limit"><b>局限</b> ER 图不说明索引、分区、事务隔离和数据量级；物理设计需要单独文档。</p></figcaption></figure>
+<details><summary>复制结构骨架：实体、键与一对多关系</summary><pre><code>&lt;svg viewBox="0 0 1200 740" role="img" aria-labelledby="er-t er-d"&gt;
+  &lt;title id="er-t"&gt;实验实体关系&lt;/title&gt;&lt;desc id="er-d"&gt;键、基数和不可变输入的血缘。&lt;/desc&gt;
+  &lt;g id="experiment"&gt;&lt;rect .../&gt;
+    &lt;text&gt;&lt;tspan x="65" y="171"&gt;PK experiment_id&lt;/tspan&gt;
+      &lt;tspan x="65" y="198"&gt;config_digest&lt;/tspan&gt;&lt;/text&gt;&lt;/g&gt;
+  &lt;path d="M335 198H444"/&gt;&lt;text x="347" y="184"&gt;1&lt;/text&gt;&lt;text x="423" y="184"&gt;N&lt;/text&gt;
+  &lt;path d="M190 421V377H1080V315" stroke-dasharray="6 5"/&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<article class="plate" id="f12">
+<header class="plate-head"><div class="plate-no">12</div><div><h2>影响 × 修复成本：风险优先级象限</h2><p class="use"><b>何时用</b>　多个问题需要排序，且希望保留“为什么先做”的二维依据。</p></div></header>
+<figure class="canvas"><div class="canvas-bar"><span>位置是判断，不是测量；编号、形状与文字共同标识条目，避免只靠颜色。</span><span>QUADRANT / PRIORITIZATION</span></div><p class="scroll-hint">左右滑动查看完整优先级地图 →</p><div class="diagram-scroll" role="region" tabindex="0" aria-label="风险影响与修复成本优先级象限，可横向滚动">
+<svg class="svg" viewBox="0 0 1200 740" role="img" aria-labelledby="a12-title a12-desc" xmlns="http://www.w3.org/2000/svg"><title id="a12-title">风险影响与修复成本优先级象限</title><desc id="a12-desc">横轴为修复成本，纵轴为用户影响。高影响低成本优先处理，高影响高成本立项拆解，低影响低成本顺手修复，低影响高成本暂缓。八个带编号条目为虚构示例。</desc><defs><marker id="a12-axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#276b54"/></marker></defs>
+<text x="28" y="38" class="st">把优先级争论变成两个可讨论的判断</text><text x="28" y="62" class="s o">条目与位置均为虚构示例，不是事故统计，也不代表真实项目优先级。</text>
+<rect x="170" y="100" width="400" height="235" class="panel"/><rect x="570" y="100" width="400" height="235" class="soft"/><rect x="170" y="335" width="400" height="235" class="box"/><rect x="570" y="335" width="400" height="235" class="panel"/>
+<path d="M170 600V92M170 600H1000" class="line" marker-end="url(#a12-axis)"/><path d="M570 100V600M170 335H970" class="guide dash"/>
+<text x="192" y="130" class="h g">优先处理</text><text x="192" y="152" class="s m">高影响 / 低成本</text><text x="592" y="130" class="h o">立项拆解</text><text x="592" y="152" class="s m">高影响 / 高成本</text><text x="192" y="366" class="h g">顺手修复</text><text x="192" y="388" class="s m">低影响 / 低成本</text><text x="592" y="366" class="h m">暂缓并复评</text><text x="592" y="388" class="s m">低影响 / 高成本</text>
+<g><circle cx="300" cy="215" r="19" class="soft"/><text x="300" y="220" text-anchor="middle" class="h">1</text><text x="330" y="210" class="b">失败任务无诊断</text><text x="330" y="232" class="s m">先补 reason_code 与日志定位</text>
+<circle cx="450" cy="275" r="19" class="soft"/><text x="450" y="280" text-anchor="middle" class="h">2</text><text x="480" y="270" class="b">回退入口隐藏</text><text x="480" y="292" class="s m">提供固定入口并演练</text>
+<rect x="647" y="187" width="38" height="38" rx="4" class="soft"/><text x="666" y="212" text-anchor="middle" class="h">3</text><text x="698" y="201" class="b">历史数据许可不清</text><text x="698" y="223" class="s m">按来源分批治理，先阻断新增</text>
+<rect x="766" y="265" width="38" height="38" rx="4" class="soft"/><text x="785" y="290" text-anchor="middle" class="h">4</text><text x="816" y="279" class="b">恢复语义不一致</text><text x="816" y="301" class="s m">先定义幂等与补偿契约</text>
+<path d="M279 422L300 459L258 459Z" class="box"/><text x="279" y="452" text-anchor="middle" class="h">5</text><text x="314" y="441" class="b">字段命名歧义</text><text x="314" y="463" class="s m">随下一次契约变更修复</text>
+<path d="M438 493L459 530L417 530Z" class="box"/><text x="438" y="523" text-anchor="middle" class="h">6</text><text x="473" y="513" class="b">报表筛选不直观</text><text x="473" y="535" class="s m">保留现有导出作为回退</text>
+<path d="M692 414L712 398L732 414L732 440L712 456L692 440Z" class="box"/><text x="712" y="432" text-anchor="middle" class="h">7</text><text x="745" y="421" class="b">旧图表换主题</text><text x="745" y="443" class="s m">没有用户收益时不做</text>
+<path d="M828 484L848 468L868 484L868 510L848 526L828 510Z" class="box"/><text x="848" y="502" text-anchor="middle" class="h">8</text><text x="881" y="491" class="b">低频格式兼容</text><text x="881" y="513" class="s m">先收集需求与迁移成本</text></g>
+<text x="118" y="350" transform="rotate(-90 118 350)" text-anchor="middle" class="h g">用户影响 ↑</text><text x="585" y="630" text-anchor="middle" class="h g">修复成本 →</text>
+<rect x="170" y="662" width="800" height="48" rx="5" class="panel"/><text x="190" y="692" class="b">复评触发器：影响范围改变、出现新证据、依赖能力就绪、修复成本显著变化。</text>
+<rect x="1002" y="101" width="158" height="174" rx="7" class="soft"/><text x="1020" y="130" class="h o">图外仍要回答</text><text x="1020" y="159" class="b">谁判断影响？</text><text x="1020" y="187" class="b">成本含哪些角色？</text><text x="1020" y="215" class="b">何时重新评估？</text><text x="1020" y="243" class="s m">没有 owner 的位置</text><text x="1020" y="263" class="s m">不会自动变成计划。</text>
+</svg></div><figcaption><p><b>使用提示</b> 先定义两个轴的评分标准，再讨论条目位置。编号与形状帮助在正文中引用具体事项。</p><p class="limit"><b>局限</b> 条目和位置都是虚构示例；二维位置不能替代依赖、截止日期、合规硬约束和资源排期。</p></figcaption></figure>
+<details><summary>复制结构骨架：坐标轴、象限与编号条目</summary><pre><code>&lt;svg viewBox="0 0 1200 740" role="img" aria-labelledby="quad-t quad-d"&gt;
+  &lt;title id="quad-t"&gt;风险优先级象限&lt;/title&gt;&lt;desc id="quad-d"&gt;条目位置是虚构示例，不是测量结果。&lt;/desc&gt;
+  &lt;rect x="170" y="100" width="400" height="235"/&gt;
+  &lt;path d="M170 600V92M170 600H1000" marker-end="url(#quad-axis)"/&gt;
+  &lt;path d="M570 100V600M170 335H970" stroke-dasharray="6 5"/&gt;
+  &lt;g id="risk-01"&gt;&lt;circle cx="300" cy="215" r="19"/&gt;&lt;text&gt;1&lt;/text&gt;
+    &lt;text x="330" y="210"&gt;失败任务无诊断&lt;/text&gt;&lt;/g&gt;
+&lt;/svg&gt;</code></pre></details>
+</article>
+
+<section class="rules" aria-labelledby="rules-title"><div class="section-label">IMPLEMENTATION NOTES / 手写 SVG 规则</div><h2 id="rules-title">让图稳定地长大，而不是被容器裁掉</h2><p class="rules-intro">每张图先画信息结构，再画装饰。下面的规则适用于本文所有图，也适合直接复制到其他 Livefile 文档。</p>
+<div class="rule-grid">
+<div class="rule"><h3><span>01</span>viewBox 决定坐标与真实高度</h3><p>按内容选择 <code>0 0 1200 H</code>，H 可以是 385、720 或更大。配合 <code>width:100%; height:auto</code>，不要设固定高度，也不要用 <code>max-height</code> 裁图。</p></div>
+<div class="rule"><h3><span>02</span>每图使用独立 ID</h3><p>给 marker、gradient、pattern、title、desc 加图级前缀，例如 <code>a1-arrow</code>。同页多张 SVG 共用时，重复 ID 会引用到错误的定义。</p></div>
+<div class="rule"><h3><span>03</span>显式换行，不指望自动折行</h3><p>SVG <code>text</code> 不会按宽度换行。用多个 <code>tspan</code> 设置相同 x 和递增 y；先量最长标签，再安排框宽与行距。</p></div>
+<div class="rule"><h3><span>04</span>保留可读的矢量字号</h3><p>1200 宽的主标题用 22，节点标题 16，正文 13，辅助文字不小于 9 到 11。不要先画巨大的图再整体缩小来“解决”溢出。</p></div>
+<div class="rule"><h3><span>05</span>桌面自适应，窄屏局部滚动</h3><p>外层 <code>overflow-x:auto</code>，加 <code>role="region"</code>、<code>tabindex="0"</code> 和说明标签。仅窄屏设置 <code>min-width:820px</code>，并显示“左右滑动”提示。</p></div>
+<div class="rule"><h3><span>06</span>文字与线条不共用唯一编码</h3><p>正文与背景保持足够对比。实线、虚线、点线区分关系；数值同时给符号、文字或纹理，颜色不是唯一线索。</p></div>
+<div class="rule"><h3><span>07</span>为读屏提供等价摘要</h3><p>每张图包含唯一 <code>title</code> 与 <code>desc</code>，通过 <code>aria-labelledby</code> 关联。图下注明用途、读法和局限，正文不能只写“见下图”。</p></div>
+<div class="rule"><h3><span>08</span>保持静态与自包含</h3><p>只用原生 HTML、内联 CSS、内联 SVG。不放 script、事件处理器、外部字体、远程图片或外部链接；复制骨架时保留本页样式变量。</p></div>
+</div>
+<div class="closing"><p><strong>最后的选择仍然不变：</strong> Mermaid 留给快速变化、文字先行的图；手工 SVG 用于精确布局、密集架构和定制可视化。</p><p>所有图中的数量、分数、周数与优先级位置都是虚构示例。使用真实数据时，应同时写明来源、口径、版本和统计时间。</p></div>
+</section>
+</main>
+<footer><span>COMPLEX DIAGRAM GALLERY / 2026-12-18</span><span>12 张原创结构图 · 无外部资源 · 高度不设限</span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+template: learning-loop
+title: 从评审到文档修订
+description: 评论保留在原文锚点上，修改后先复验再进入下一轮。
+caption: 从左到右读主流程，底部虚线是修订反馈。
+stages:
+  - id: draft
+    label: 起草文档
+    kind: input
+  - id: render
+    label: 生成预览
+  - id: review
+    label: 圈选与评审
+    kind: gate
+  - id: revise
+    label: 修改与复验
+    kind: success
+feedback:
+  from: revise
+  to: draft
+  label: 锚点通过后保留评论进入下一轮

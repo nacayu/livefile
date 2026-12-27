@@ -1,0 +1,20 @@
+{
+  "livefile_db": "~/.local/state/lan-document-delivery/hub.sqlite3",
+  "state_dir": "~/.local/state/livefile-comment-cron",
+  "digest_path": "~/livefile/cron_job/comments-digest.md",
+  "digest_alias": "livefile/cron_job/comments-digest.md",
+  "peer_model": "review-model",
+  "peer_busy_policy": "defer",
+  "max_peer_calls_per_day": 36,
+  "max_consecutive_defers": 3,
+  "stalled_after_hours": 24,
+  "exclude_path_globs": [".env", "*secret*", "*credential*", "*token*"],
+  "digest_raw_excerpt_ack": false,
+  "privacy_ack": {
+    "decided_at": "2026-11-12T00:00:00Z",
+    "scope": "peer_upload",
+    "destination": "external-review-service",
+    "redaction": false,
+    "secret_scan": false
+  }
+}

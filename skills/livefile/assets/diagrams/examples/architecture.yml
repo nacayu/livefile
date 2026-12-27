@@ -1,0 +1,36 @@
+template: architecture
+title: 文档生成与交付
+description: 内容层负责语义，渲染层负责图形，交付层负责检查与发布。
+caption: 先看三层职责，再看内容到交付的依赖。
+limitation: 这是模板能力的演示，不证明业务系统已经这样部署。
+planes:
+  - name: 内容层
+    nodes:
+      - id: intent
+        label: 读者目标
+        kind: input
+      - id: facts
+        label: 事实与证据
+  - name: 表达层
+    nodes:
+      - id: template
+        label: 模板选择
+      - id: diagram
+        label: 图形生成
+  - name: 交付层
+    nodes:
+      - id: check
+        label: 发布前检查
+        kind: gate
+      - id: livefile
+        label: Livefile
+        kind: success
+edges:
+  - from: intent
+    to: template
+  - from: facts
+    to: diagram
+  - from: diagram
+    to: check
+  - from: check
+    to: livefile

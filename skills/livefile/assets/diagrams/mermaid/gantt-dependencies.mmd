@@ -1,0 +1,40 @@
+---
+config:
+  gantt:
+    fontSize: 16
+    sectionFontSize: 16
+    barHeight: 32
+    barGap: 9
+    topPadding: 62
+    leftPadding: 72
+    rightPadding: 50
+    gridLineStartPadding: 36
+    topAxis: true
+  themeCSS: |
+    text,.sectionTitle,.taskText,.milestoneText{fill:var(--lf-text,#253852)}
+    .section{fill:none}
+    .grid .tick text{font-size:15px;fill:var(--lf-text,#394961)}
+    .grid .tick text[dy="0em"]{transform:translateY(-8px)}
+    .grid .tick line{stroke:var(--lf-border,#dce3ea)}
+    .task{fill:var(--lf-accent-soft,#e0edff);stroke:var(--lf-accent,#7dabe4);stroke-width:1px}
+    .task[class*=crit]{fill:var(--lf-warning-soft,#ffe1b9);stroke:var(--lf-warning,#db893a);stroke-width:2px}
+    .task.milestone{fill:var(--lf-success,#118667);stroke:none}
+    .sectionTitle{font-weight:600}
+---
+gantt
+    accTitle: 示例排期与发布评审
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+    tickInterval 1day
+    todayMarker off
+    section 准备
+    定稿       :scope, 2027-01-04, 1d
+    section 开发
+    目录搜索   :search, after scope, 2d
+    选区批注   :crit, notes, after scope, 3d
+    section 验证
+    自动联调   :integration, after search notes, 3d
+    分组试用   :trial, after integration, 3d
+    回归       :retest, after trial, 1d
+    section 决策
+    发布评审   :milestone, decision, after retest, 0d

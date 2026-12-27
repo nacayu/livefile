@@ -1,0 +1,47 @@
+{
+  "theme": "base",
+  "look": "classic",
+  "layout": "dagre",
+  "htmlLabels": false,
+  "fontFamily": "Arimo, Arial, \"Liberation Sans\", Helvetica, \"Noto Sans CJK SC\", sans-serif",
+  "fontSize": 14,
+  "flowchart": {
+    "curve": "rounded",
+    "nodeSpacing": 40,
+    "rankSpacing": 56,
+    "diagramPadding": 12,
+    "wrappingWidth": 180,
+    "minNodeWidth": 96,
+    "padding": 12
+  },
+  "sequence": {
+    "actorMargin": 50,
+    "messageMargin": 32,
+    "boxMargin": 10,
+    "useMaxWidth": true
+  },
+  "themeVariables": {
+    "background": "#ffffff",
+    "primaryColor": "#ffffff",
+    "primaryTextColor": "#1f2328",
+    "primaryBorderColor": "#d0d7de",
+    "lineColor": "#57606a",
+    "textColor": "#1f2328",
+    "secondaryColor": "#f6f8fa",
+    "tertiaryColor": "#f6f8fa",
+    "clusterBkg": "#f6f8fa",
+    "clusterBorder": "#d0d7de",
+    "edgeLabelBackground": "#ffffff",
+    "fontSize": "14px",
+    "radius": 6,
+    "strokeWidth": 1.5,
+    "actorBkg": "#ffffff",
+    "actorBorder": "#d0d7de",
+    "actorTextColor": "#1f2328",
+    "signalColor": "#57606a",
+    "signalTextColor": "#1f2328",
+    "noteBkgColor": "#f6f8fa",
+    "noteBorderColor": "#d0d7de",
+    "noteTextColor": "#1f2328"
+  }
+}

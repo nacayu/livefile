@@ -1,0 +1,1014 @@
+#!/usr/bin/env bash
+# Livefile helper: one config, one public base URL, no hardcoded IPs.
+#
+# Config (optional): ~/.config/livefile/env
+#   LIVEFILE_PUBLIC_HOST=example.com   # empty => fall back to <lan-ip>:<port>
+#   LIVEFILE_PUBLIC_PORT=                       # empty => omit port (80/443 default)
+#   LIVEFILE_PUBLIC_SCHEME=                     # empty => https if TLS cert exists, else http
+#   LIVEFILE_LOCAL_BIND=127.0.0.1               # bind address of the livefile app
+#   LIVEFILE_LOCAL_PORT=5191
+#   LIVEFILE_SERVER_DIR=$HOME/livefile
+#   LIVEFILE_STATE_DIR=$HOME/.local/state/lan-document-delivery
+#   LIVEFILE_TLS_CERT=$HOME/.config/livefile/tls/tls.crt
+#   LIVEFILE_TLS_KEY=$HOME/.config/livefile/tls/tls.key
+#   LIVEFILE_HTTP_PORT=80
+#   LIVEFILE_HTTPS_PORT=443
+set -euo pipefail
+
+CONFIG_DIR="${LIVEFILE_CONFIG_DIR:-$HOME/.config/livefile}"
+CONFIG_FILE="$CONFIG_DIR/env"
+if [[ -r "$CONFIG_FILE" ]]; then
+  # shellcheck disable=SC1090
+  . "$CONFIG_FILE"
+fi
+
+STATE_DIR="${LIVEFILE_STATE_DIR:-$HOME/.local/state/lan-document-delivery}"
+SERVER_DIR="${LIVEFILE_SERVER_DIR:-$HOME/livefile}"
+SERVER_PY="$SERVER_DIR/server.py"
+DB="${LIVEFILE_DB:-$STATE_DIR/hub.sqlite3}"
+PIDFILE="${LIVEFILE_PIDFILE:-$STATE_DIR/server.pid}"
+LOGFILE="${LIVEFILE_LOGFILE:-$STATE_DIR/server.log}"
+
+LOCAL_BIND="${LIVEFILE_LOCAL_BIND:-127.0.0.1}"
+LOCAL_PORT="${LIVEFILE_LOCAL_PORT:-5191}"
+PUBLIC_HOST="${LIVEFILE_PUBLIC_HOST:-}"
+PUBLIC_PORT="${LIVEFILE_PUBLIC_PORT:-}"
+PUBLIC_SCHEME="${LIVEFILE_PUBLIC_SCHEME:-}"
+
+TLS_CERT="${LIVEFILE_TLS_CERT:-$CONFIG_DIR/tls/tls.crt}"
+TLS_KEY="${LIVEFILE_TLS_KEY:-$CONFIG_DIR/tls/tls.key}"
+HTTP_PORT="${LIVEFILE_HTTP_PORT:-80}"
+HTTPS_PORT="${LIVEFILE_HTTPS_PORT:-443}"
+
+PROXY_NAME="${LIVEFILE_PROXY_NAME:-livefile-proxy}"
+PROXY_IMAGE="${LIVEFILE_PROXY_IMAGE:-livefile-proxy:local}"
+PROXY_DIR="${LIVEFILE_PROXY_DIR:-$CONFIG_DIR/proxy}"
+PROXY_CONF="$PROXY_DIR/nginx.conf"
+AUTH_FILE="$PROXY_DIR/htpasswd"
+AUTH_ENABLED_FILE="$PROXY_DIR/auth.enabled"
+DOCKER_RUNTIME="${LIVEFILE_DOCKER_RUNTIME:-runc}"
+
+usage() {
+  cat <<'EOF'
+Usage: lf <command> [args]
+
+Public URL:
+  url [alias]        Print the public base URL, or the /view/<alias> URL.
+  config             Show effective config (no secrets).
+  open [alias]       Open the URL in the desktop browser.
+
+Livefile:
+  publish FILE [args...]   Register a source file; adds --public-url automatically.
+  move ID --type T [--tag TAG]  Reclassify a document (requirement|document|file).
+  alias ...                Pass through to `server.py alias`.
+  tags list|reindex        Inspect canonical tags or rebuild them.
+  previews rebuild         Generate first-page thumbnails for the catalogue.
+  lifecycle status|sweep    Inspect or enforce the per-document countdown.
+  lifecycle sweep-missing   Stage documents whose source file is gone (cron).
+  lost [--json|--paths]     List lost sources with original path and filename (agent-friendly).
+  ranking show|weights      Review weighted tag order and adjust boosts.
+  site NAME ROOT --title T Register a display-only site mapping.
+  mermaid-check FILE|DIR...  Lint Mermaid fences with the reader's renderer
+                           (direction, size, labels); run it before publishing.
+  serve                    Run the app in the foreground.
+  start | stop | status    Manage the background app process.
+
+Reverse proxy (Docker, binds 80/443, no LAN port in shared links):
+  proxy build              Build the tiny nginx image from the apt package.
+  proxy start | stop | status | logs
+  proxy config             Print the generated nginx config path
+  proxy check-config       Verify the rendered config has proxy_pass locations
+                           and is mode 600 (root and /prefix mounts)
+
+Access control (local app login + public aliases):
+  init                     Create ~/.config/livefile/security.json: admin
+                           account, trusted IPs/CIDRs, session lifetime.
+  share [ALIAS...]         List or change public aliases (--all/--remove).
+  events [--limit N]       Show who changed what, and when.
+  admin status             Show the configured admin and trusted networks.
+  admin set-password       Rotate the admin password.
+  auth status              Show whether the site is password protected.
+  auth enable USER [--random]  Protect the whole site with one USER/password.
+  auth add USER [--random]     Add another user (site stays protected).
+  auth disable             Remove the password gate (rate limits stay on).
+
+TLS:
+  tls status                Show cert subject/SAN/expiry when present.
+  tls import CERT KEY       Install the wildcard cert+key, then restart the proxy.
+
+Examples:
+  lf publish /abs/path/report.md --type document --alias team/report.md \
+    --title '报告' --project demo --category docs
+  lf url team/report.md
+EOF
+}
+
+die() { echo "error: $*" >&2; exit 1; }
+
+have_tls() { [[ -s "$TLS_CERT" && -s "$TLS_KEY" ]]; }
+
+detect_ip() {
+  hostname -I 2>/dev/null | awk '{print $1}'
+}
+
+scheme() {
+  if [[ -n "$PUBLIC_SCHEME" ]]; then
+    echo "$PUBLIC_SCHEME"
+  elif have_tls; then
+    echo https
+  else
+    echo http
+  fi
+}
+
+proxy_running() {
+  command -v docker >/dev/null 2>&1 &&
+    [[ "$(docker inspect -f '{{.State.Running}}' "$PROXY_NAME" 2>/dev/null || true)" == "true" ]]
+}
+
+# Path prefix this service is mounted under, e.g. LIVEFILE_BASE_PATH=/livefile.
+# Empty means the app owns the domain root (the historical behaviour).
+base_path() {
+  local p="${LIVEFILE_BASE_PATH:-}"
+  p="${p%/}"
+  p="${p#/}"
+  if [[ -n "$p" ]]; then
+    printf '/%s' "$p"
+  fi
+  return 0
+}
+
+public_base() {
+  local prefix
+  prefix="$(base_path)"
+  if [[ -n "$PUBLIC_HOST" ]]; then
+    local port=""
+    [[ -n "$PUBLIC_PORT" ]] && port=":$PUBLIC_PORT"
+    echo "$(scheme)://$PUBLIC_HOST$port$prefix"
+  elif proxy_running; then
+    echo "http://$(detect_ip)$prefix"
+  else
+    echo "http://$(detect_ip):$LOCAL_PORT$prefix"
+  fi
+}
+
+py() {
+  if [[ -x "$SERVER_DIR/.venv/bin/python" ]]; then
+    echo "$SERVER_DIR/.venv/bin/python"
+  else
+    echo python3.10
+  fi
+}
+
+require_server() {
+  [[ -f "$SERVER_PY" ]] || die "server.py not found: $SERVER_PY"
+  [[ -f "$DB" ]] || die "database not found: $DB"
+}
+
+app_args() {
+  local -a args=("$(py)" "$SERVER_PY" --db "$DB")
+  printf '%s\n' "${args[@]}"
+}
+
+run_app() {
+  local -a cmd
+  mapfile -t cmd < <(app_args)
+  exec "${cmd[@]}" "$@"
+}
+
+view_url() {
+  local alias="${1:-}"
+  local base
+  base="$(public_base)"
+  if [[ -n "$alias" ]]; then
+    echo "$base/view/$alias"
+  else
+    echo "$base"
+  fi
+}
+
+cmd_config() {
+  echo "public_base=$(public_base)"
+  echo "public_host=${PUBLIC_HOST:-<unset>}"
+  echo "public_port=${PUBLIC_PORT:-<default>}"
+  echo "public_scheme=$(scheme)"
+  echo "tls_cert=$TLS_CERT"
+  echo "tls_key=$TLS_KEY"
+  echo "tls_ready=$(have_tls && echo yes || echo no)"
+  echo "local_bind=$LOCAL_BIND"
+  echo "local_port=$LOCAL_PORT"
+  echo "server=$SERVER_PY"
+  echo "db=$DB"
+  echo "proxy_running=$(proxy_running && echo yes || echo no)"
+  echo "http_port=$HTTP_PORT"
+  echo "https_port=$HTTPS_PORT"
+}
+
+cmd_publish() {
+  [[ $# -ge 1 ]] || die "usage: lf publish FILE [args...]"
+  require_server
+  local -a args=("$@") extra=()
+  local has_base=0 has_type=0
+  for a in "${args[@]}"; do
+    [[ "$a" == "--host" || "$a" == "--public-url" ]] && has_base=1
+    [[ "$a" == "--type" ]] && has_type=1
+  done
+  if [[ "$has_type" == "0" ]]; then
+    echo "warning: pass --type requirement|document|file; inferring from extension" >&2
+  fi
+  if [[ "$has_base" == "0" ]]; then
+    extra+=(--public-url "$(public_base)")
+  fi
+  run_app publish "${args[@]}" "${extra[@]}"
+}
+
+cmd_site() {
+  require_server
+  run_app site "$@"
+}
+
+cmd_serve() {
+  require_server
+  run_app serve --host "$LOCAL_BIND" --port "$LOCAL_PORT" --public-url "$(public_base)" "$@"
+}
+
+systemd_unit_file() {
+  printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/livefile.service"
+}
+
+systemd_available() {
+  command -v systemctl >/dev/null 2>&1 \
+    && [[ -f "$(systemd_unit_file)" ]] \
+    && systemctl --user show-environment >/dev/null 2>&1
+}
+
+systemd_active() {
+  systemd_available && systemctl --user is-active --quiet livefile.service
+}
+
+cmd_start() {
+  require_server
+  if systemd_available; then
+    systemctl --user start livefile.service
+    echo "livefile started via systemd: $(public_base)"
+    echo "pid: $(systemctl --user show livefile.service -p MainPID --value)"
+    return
+  fi
+  mkdir -p "$STATE_DIR"
+  if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    die "already running (pid $(cat "$PIDFILE")); use 'lf stop' first"
+  fi
+  if command -v ss >/dev/null 2>&1 && ss -ltn "sport = :$LOCAL_PORT" 2>/dev/null | grep -q LISTEN; then
+    die "port $LOCAL_PORT is already in use"
+  fi
+  nohup "$(py)" "$SERVER_PY" --db "$DB" serve --host "$LOCAL_BIND" --port "$LOCAL_PORT" --public-url "$(public_base)" >>"$LOGFILE" 2>&1 &
+  echo $! >"$PIDFILE"
+  sleep 0.5
+  if kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    echo "livefile started: $(public_base)"
+    echo "pid: $(cat "$PIDFILE")"
+    echo "bind: $LOCAL_BIND:$LOCAL_PORT"
+  else
+    tail -20 "$LOGFILE" >&2 || true
+    die "server exited"
+  fi
+}
+
+cmd_stop() {
+  if systemd_active; then
+    systemctl --user stop livefile.service
+    rm -f "$PIDFILE"
+    echo "stopped livefile.service"
+    return
+  fi
+  if [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    kill "$(cat "$PIDFILE")"
+    for _ in $(seq 1 30); do
+      kill -0 "$(cat "$PIDFILE")" 2>/dev/null || break
+      sleep 0.2
+    done
+    echo "stopped pid $(cat "$PIDFILE")"
+    rm -f "$PIDFILE"
+  else
+    echo "not running"
+    rm -f "$PIDFILE"
+  fi
+}
+
+cmd_status() {
+  if systemd_active; then
+    echo "app: running (systemd, pid $(systemctl --user show livefile.service -p MainPID --value)) on $LOCAL_BIND:$LOCAL_PORT"
+  elif [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+    echo "app: running (pid $(cat "$PIDFILE")) on $LOCAL_BIND:$LOCAL_PORT"
+  else
+    echo "app: stopped"
+  fi
+  echo "url: $(public_base)"
+  if command -v curl >/dev/null 2>&1; then
+    echo "http: $(curl -s -o /dev/null -w '%{http_code}' "$(public_base)/" || true)"
+  fi
+  proxy_running && echo "proxy: running" || echo "proxy: stopped"
+}
+
+render_proxy_config() {
+  # Keep the rendered nginx.conf readable by this user only (umask 077 gives
+  # 600 on creation, chmod below makes it explicit) and never loosen it.
+  local previous_umask
+  previous_umask="$(umask)"
+  umask 077
+  mkdir -p "$PROXY_DIR"
+  # Extra directives for other local services sharing this domain. The config is
+  # regenerated on every start, so hand edits to nginx.conf do not survive; drop
+  # files here instead (http-level maps in conf.d/http, locations in conf.d/server).
+  mkdir -p "$PROXY_DIR/conf.d/http" "$PROXY_DIR/conf.d/server"
+  local placeholder
+  for placeholder in "$PROXY_DIR/conf.d/http/00-placeholder.conf" "$PROXY_DIR/conf.d/server/00-placeholder.conf"; do
+    [[ -f "$placeholder" ]] || printf '# extra directives for other local services on this domain\n' >"$placeholder"
+  done
+  local PREFIX
+  PREFIX="$(base_path)"
+  # Upload routes accept a whole file (or one resumable chunk) in one request.
+  # Keep this above LIVEFILE_UPLOAD_LIMIT so the app's own per-file cap is what
+  # rejects an oversized file, with a JSON error, not nginx's bare 413.
+  local upload_body_mb=$(( ${LIVEFILE_UPLOAD_LIMIT:-268435456} / 1048576 + 16 ))
+  local upload_block_tail
+  upload_block_tail=$'            limit_req zone=lf_general burst=200 nodelay;\n'
+  upload_block_tail+=$'            proxy_buffering off;\n'
+  upload_block_tail+=$'            proxy_request_buffering off;\n'
+  upload_block_tail+=$'            proxy_connect_timeout 5s;\n'
+  upload_block_tail+=$'            proxy_read_timeout 600s;\n'
+  upload_block_tail+=$'            proxy_send_timeout 600s;\n'
+
+  local host="${PUBLIC_HOST:-_}"
+  local host_guard=""
+  if [[ -n "$PUBLIC_HOST" ]]; then
+    host_guard="if (\$host != \"$PUBLIC_HOST\") { return 444; }"
+  fi
+  local auth_block=""
+  if [[ -f "$PROXY_DIR/auth.enabled" && -s "$PROXY_DIR/htpasswd" ]]; then
+    auth_block=$'auth_basic "Livefile";\n        auth_basic_user_file /etc/livefile/htpasswd;'
+  fi
+
+  emit_locations() {
+    if [[ -z "$PREFIX" ]]; then
+      cat <<EOF
+        location ~ ^/api/comments/[^/]+/attachments\$ {
+            limit_req zone=lf_write burst=5 nodelay;
+            client_max_body_size 12m;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        location ~ ^/api/ {
+            limit_req zone=lf_write burst=10 nodelay;
+            client_max_body_size 2m;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        location ~ ^/(catalog-upload|directory-upload/|upload-session(/|$)) {
+            client_max_body_size ${upload_body_mb}m;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+$upload_block_tail
+        }
+
+        location ~ ^/(render|archive|directory)/ {
+            limit_req zone=lf_render burst=10 nodelay;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        location / {
+            limit_req zone=lf_general burst=100 nodelay;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+EOF
+      return
+    fi
+
+    # Mounted under a path prefix: the proxy strips $PREFIX and tells the app via
+    # X-Forwarded-Prefix; root paths 301 so already-shared links keep working.
+    cat <<EOF
+        location = $PREFIX { return 301 $PREFIX/; }
+
+        location ~ ^$PREFIX/(catalog-upload|directory-upload/|upload-session(/|\$)) {
+            rewrite ^$PREFIX/(.*)\$ /\$1 break;
+            client_max_body_size ${upload_body_mb}m;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-Prefix $PREFIX;
+$upload_block_tail
+        }
+
+        location ~ ^$PREFIX/api/comments/[^/]+/attachments\$ {
+            rewrite ^$PREFIX/(.*)\$ /\$1 break;
+            limit_req zone=lf_write burst=5 nodelay;
+            client_max_body_size 12m;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-Prefix $PREFIX;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        location ~ ^$PREFIX/api/ {
+            rewrite ^$PREFIX/(.*)\$ /\$1 break;
+            limit_req zone=lf_write burst=10 nodelay;
+            client_max_body_size 2m;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-Prefix $PREFIX;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        location ~ ^$PREFIX/(render|archive|directory)/ {
+            rewrite ^$PREFIX/(.*)\$ /\$1 break;
+            limit_req zone=lf_render burst=10 nodelay;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-Prefix $PREFIX;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        # Plain prefix (no ^~): a ^~ here makes nginx skip every regex location
+        # in this server, which silently disabled the per-route body limits above
+        # and left every upload at the http-level 2m cap.
+        location $PREFIX/ {
+            limit_req zone=lf_general burst=100 nodelay;
+            proxy_pass http://$LOCAL_BIND:$LOCAL_PORT/;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$host;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-Prefix $PREFIX;
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_connect_timeout 5s;
+            proxy_read_timeout 60s;
+            proxy_send_timeout 60s;
+            proxy_hide_header Server;
+            proxy_hide_header X-Powered-By;
+        }
+
+        location / { return 301 $PREFIX\$request_uri; }
+EOF
+  }
+
+  emit_server() {
+    local mode="$1"
+    if [[ "$mode" == "https" ]]; then
+      cat <<EOF
+    server {
+        listen $HTTPS_PORT ssl http2 default_server;
+        server_name $host;
+        ssl_certificate /etc/livefile/tls/$(basename "$TLS_CERT");
+        ssl_certificate_key /etc/livefile/tls/$(basename "$TLS_KEY");
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_session_cache shared:SSL:10m;
+        ssl_session_timeout 1d;
+        ssl_prefer_server_ciphers off;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+EOF
+    else
+      cat <<EOF
+    server {
+        listen $HTTP_PORT default_server;
+        server_name $host;
+EOF
+    fi
+    cat <<EOF
+        limit_conn lf_conn 30;
+        $host_guard
+        # PUT is the resumable-upload chunk verb; everything else is unchanged.
+        if (\$request_method !~ ^(GET|HEAD|POST|PUT|DELETE|OPTIONS)\$) { return 405; }
+        $auth_block
+
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+        add_header Cross-Origin-Opener-Policy "same-origin" always;
+        add_header Cross-Origin-Resource-Policy "same-origin" always;
+EOF
+    emit_locations
+    cat <<EOF
+        include /etc/livefile/conf.d/server/*.conf;
+    }
+EOF
+  }
+
+  {
+    cat <<EOF
+user nobody nogroup;
+worker_processes 1;
+pid /run/nginx.pid;
+error_log stderr warn;
+
+events { worker_connections 256; }
+
+http {
+    include /etc/nginx/mime.types;
+    include /etc/livefile/conf.d/http/*.conf;
+    default_type application/octet-stream;
+    # The log format uses the path without the query string, so a share token
+    # in the URL is never written to disk.
+    log_format livefile '\$remote_addr - [\$time_local] "\$request_method \$uri \$server_protocol" \$status \$body_bytes_sent';
+    access_log /dev/stdout livefile;
+    client_body_temp_path /tmp/client_temp;
+    proxy_temp_path /tmp/proxy_temp;
+    fastcgi_temp_path /tmp/fastcgi_temp;
+    uwsgi_temp_path /tmp/uwsgi_temp;
+    scgi_temp_path /tmp/scgi_temp;
+    sendfile on;
+    tcp_nopush on;
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/xml application/json application/javascript application/xml+rss image/svg+xml;
+    keepalive_timeout 30;
+    server_tokens off;
+    client_max_body_size 2m;
+    client_body_timeout 15s;
+    client_header_timeout 10s;
+    send_timeout 30s;
+
+    limit_req_zone \$binary_remote_addr zone=lf_general:10m rate=30r/s;
+    limit_req_zone \$binary_remote_addr zone=lf_write:10m rate=2r/s;
+    limit_req_zone \$binary_remote_addr zone=lf_render:10m rate=5r/s;
+    limit_conn_zone \$binary_remote_addr zone=lf_conn:10m;
+    limit_req_status 429;
+    limit_conn_status 429;
+    limit_req_log_level warn;
+EOF
+    if have_tls; then
+      cat <<EOF
+
+    server {
+        listen $HTTP_PORT default_server;
+        server_name $host;
+        return 301 https://\$host\$request_uri;
+    }
+EOF
+      emit_server https
+    else
+      emit_server http
+    fi
+    cat <<EOF
+}
+EOF
+  } >"$PROXY_CONF"
+  umask "$previous_umask"
+  chmod 600 "$PROXY_CONF"
+  echo "$PROXY_CONF"
+}
+
+# Executable static check for the rendered proxy config. The file stays mode
+# 600 and every rendered config must expose proxy_pass locations.
+check_rendered_proxy_config() {
+  local file="$1" label="$2" output rc
+  output="$(awk -v label="$label" '
+    /^        location[[:space:]]/ { inloc=1; has_proxy=0; name=$0 }
+    inloc && /^        }/ {
+      if (has_proxy) found++
+      inloc=0
+      next
+    }
+    inloc && /proxy_pass[[:space:]]/ { has_proxy=1 }
+    END {
+      printf "checked %d proxy location(s) in %s\n", found, label
+      if (found == 0) { print "FAIL " label ": no proxy_pass location found"; exit 2 }
+    }
+  ' "$file")" && rc=0 || rc=$?
+  printf '%s\n' "$output"
+  if [[ "$rc" -ne 0 ]]; then
+    return 1
+  fi
+  local mode
+  mode="$(stat -c '%a' "$file" 2>/dev/null || true)"
+  if [[ "$mode" != "600" ]]; then
+    echo "FAIL $label: $file mode is ${mode:-unknown}, want 600"
+    return 1
+  fi
+  return 0
+}
+
+proxy_check_config() {
+  local tmp rc=0 mode base dir conf
+  tmp="$(mktemp -d)"
+  for mode in root mount; do
+    if [[ "$mode" == "mount" ]]; then base="/livefile"; else base=""; fi
+    dir="$tmp/$mode"
+    (
+      if [[ -n "$base" ]]; then
+        export LIVEFILE_BASE_PATH="$base"
+      else
+        unset LIVEFILE_BASE_PATH
+      fi
+      export PROXY_DIR="$dir"
+      export PROXY_CONF="$dir/nginx.conf"
+      conf="$(render_proxy_config)"
+      check_rendered_proxy_config "$conf" "$mode"
+    ) || rc=1
+  done
+  rm -rf "$tmp"
+  if [[ "$rc" -eq 0 ]]; then
+    echo "proxy config check: ok"
+  else
+    echo "proxy config check: FAILED" >&2
+  fi
+  return "$rc"
+}
+
+proxy_build() {
+  command -v docker >/dev/null 2>&1 || die "docker not found"
+  if docker image inspect "$PROXY_IMAGE" >/dev/null 2>&1 && [[ "${1:-}" != "--force" ]]; then
+    echo "image already exists: $PROXY_IMAGE (use --force to rebuild)"
+    return
+  fi
+  local rootfs="$HOME/.local/share/livefile-proxy/rootfs"
+  local tmp
+  tmp="$(mktemp -d)"
+  rm -rf "$rootfs"
+  mkdir -p "$rootfs"
+  (
+    cd "$tmp"
+    apt-get download nginx >/dev/null
+    dpkg-deb -x nginx_*.deb "$rootfs"
+  )
+  rm -rf "$tmp"
+  mkdir -p "$rootfs"/{lib/x86_64-linux-gnu,lib64,var/cache/nginx,var/log/nginx,run,tmp,etc/nginx/conf.d}
+  while read -r lib; do
+    [[ -n "$lib" ]] || continue
+    cp -L "$lib" "$rootfs/lib/x86_64-linux-gnu/$(basename "$lib")"
+  done < <(ldd "$rootfs/usr/sbin/nginx" | awk '/=> \// {print $3}')
+  cp -L /lib64/ld-linux-x86-64.so.2 "$rootfs/lib64/"
+  cp -L /lib/x86_64-linux-gnu/libnss_files.so.2 "$rootfs/lib/x86_64-linux-gnu/" 2>/dev/null || true
+  cp -L /lib/x86_64-linux-gnu/libnss_compat.so.2 "$rootfs/lib/x86_64-linux-gnu/" 2>/dev/null || true
+  cp /etc/passwd /etc/group /etc/nsswitch.conf /etc/resolv.conf "$rootfs/etc/"
+  chmod 1777 "$rootfs/tmp"
+  tar -C "$rootfs" -cf - . |
+    docker import -c 'CMD ["nginx","-g","daemon off;"]' - "$PROXY_IMAGE" >/dev/null
+  echo "built $PROXY_IMAGE"
+}
+
+proxy_start() {
+  command -v docker >/dev/null 2>&1 || die "docker not found"
+  docker image inspect "$PROXY_IMAGE" >/dev/null 2>&1 || proxy_build
+  mkdir -p "$(dirname "$TLS_CERT")"
+  if [[ -f "$AUTH_ENABLED_FILE" && ! -s "$AUTH_FILE" ]]; then
+    die "auth is enabled but $AUTH_FILE is missing; run 'lf auth enable USER'"
+  fi
+  local conf
+  conf="$(render_proxy_config)"
+  docker rm -f "$PROXY_NAME" >/dev/null 2>&1 || true
+  local -a args=(run -d --name "$PROXY_NAME" --restart unless-stopped --network host)
+  [[ -n "$DOCKER_RUNTIME" ]] && args+=(--runtime "$DOCKER_RUNTIME")
+  args+=(-v "$conf:/etc/nginx/nginx.conf:ro" -v "$(dirname "$TLS_CERT"):/etc/livefile/tls:ro" -v "$PROXY_DIR/conf.d:/etc/livefile/conf.d:ro")
+  if [[ -f "$AUTH_ENABLED_FILE" && -s "$AUTH_FILE" ]]; then
+    args+=(-v "$AUTH_FILE:/etc/livefile/htpasswd:ro")
+  fi
+  args+=("$PROXY_IMAGE")
+  local id
+  id="$(docker "${args[@]}")"
+  echo "proxy started: $id"
+  if have_tls; then
+    echo "https://$PUBLIC_HOST"
+  else
+    echo "http://${PUBLIC_HOST:-$(detect_ip)} (no TLS cert yet)"
+  fi
+  if [[ -f "$AUTH_ENABLED_FILE" ]] && ! have_tls; then
+    echo "warning: Basic Auth is enabled over HTTP; the password is only base64-encoded on the wire. Import a TLS cert with 'lf tls import CERT KEY'." >&2
+  fi
+}
+
+proxy_stop() {
+  docker rm -f "$PROXY_NAME" >/dev/null 2>&1 && echo "proxy stopped" || echo "proxy not running"
+}
+
+proxy_status() {
+  docker ps --filter "name=$PROXY_NAME" --format '{{.Names}}  {{.Status}}  {{.Image}}' || true
+}
+
+restart_proxy_if_running() {
+  if proxy_running; then
+    proxy_start >/dev/null
+    echo "proxy restarted"
+  else
+    echo "proxy is not running; start it with 'lf proxy start'"
+  fi
+}
+
+auth_password() {
+  local user="$1" mode="$2"
+  command -v openssl >/dev/null 2>&1 || die "openssl not found"
+  [[ -z "$mode" || "$mode" == "--random" ]] || die "usage: lf auth enable USER [--random]"
+  local password="${LIVEFILE_AUTH_PASSWORD:-}"
+  AUTH_LAST_PASSWORD=""
+  if [[ "$mode" == "--random" ]]; then
+    password="$(openssl rand -base64 24 | tr -d '\r\n')"
+    AUTH_LAST_PASSWORD="$password"
+  elif [[ -z "$password" ]]; then
+    read -r -s -p "Password for $user: " password
+    echo >&2
+    local confirm
+    read -r -s -p "Repeat password: " confirm
+    echo >&2
+    [[ "$password" == "$confirm" ]] || die "passwords do not match"
+  fi
+  [[ -n "$password" ]] || die "empty password"
+  AUTH_LAST_HASH="$(printf '%s' "$password" | openssl passwd -apr1 -stdin)"
+  [[ -n "$AUTH_LAST_HASH" ]] || die "failed to hash password"
+}
+
+auth_write_user() {
+  local user="$1" mode="$2" replace="$3"
+  [[ "$user" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || die "invalid user name"
+  mkdir -p "$PROXY_DIR"
+  auth_password "$user" "$mode"
+  local tmp="$AUTH_FILE.tmp.$$"
+  if [[ "$replace" == "1" || ! -s "$AUTH_FILE" ]]; then
+    printf '%s:%s\n' "$user" "$AUTH_LAST_HASH" >"$tmp"
+  else
+    grep -F -v "$user:" "$AUTH_FILE" >"$tmp" || true
+    printf '%s:%s\n' "$user" "$AUTH_LAST_HASH" >>"$tmp"
+  fi
+  mv "$tmp" "$AUTH_FILE"
+  chmod 600 "$AUTH_FILE"
+  touch "$AUTH_ENABLED_FILE"
+  if [[ -n "$AUTH_LAST_PASSWORD" ]]; then
+    echo "generated password for $user: $AUTH_LAST_PASSWORD"
+  fi
+  echo "auth enabled for user: $user"
+  restart_proxy_if_running
+}
+
+auth_disable() {
+  rm -f "$AUTH_ENABLED_FILE"
+  echo "auth disabled"
+  restart_proxy_if_running
+}
+
+auth_status() {
+  if [[ -f "$AUTH_ENABLED_FILE" && -s "$AUTH_FILE" ]]; then
+    echo "auth: enabled"
+    echo "users: $(cut -d: -f1 "$AUTH_FILE" | paste -sd, -)"
+  else
+    echo "auth: disabled"
+  fi
+  echo "htpasswd: $AUTH_FILE"
+}
+
+tls_status() {
+  if ! have_tls; then
+    echo "no TLS cert at $TLS_CERT / $TLS_KEY"
+    return 1
+  fi
+  openssl x509 -in "$TLS_CERT" -noout -subject -issuer -dates -ext subjectAltName 2>/dev/null || true
+}
+
+tls_import() {
+  [[ $# -eq 2 ]] || die "usage: lf tls import CERT KEY"
+  local cert="$1" key="$2"
+  [[ -s "$cert" && -s "$key" ]] || die "missing cert or key"
+  local cert_pub key_pub
+  cert_pub="$(openssl x509 -in "$cert" -pubkey -noout 2>/dev/null | openssl pkey -pubin -outform DER 2>/dev/null | openssl sha256)"
+  key_pub="$(openssl pkey -in "$key" -pubout -outform DER 2>/dev/null | openssl sha256)"
+  [[ -n "$cert_pub" && "$cert_pub" == "$key_pub" ]] || die "cert and key do not match"
+  mkdir -p "$(dirname "$TLS_CERT")" "$(dirname "$TLS_KEY")"
+  install -m 600 "$cert" "$TLS_CERT"
+  install -m 600 "$key" "$TLS_KEY"
+  echo "installed TLS cert: $TLS_CERT"
+  echo "installed TLS key:  $TLS_KEY"
+  tls_status
+  if command -v docker >/dev/null 2>&1 && proxy_running; then
+    proxy_start
+  fi
+}
+
+case "${1:-}" in
+  url)
+    shift
+    require_server
+    view_url "${1:-}"
+    ;;
+  config)
+    cmd_config
+    ;;
+  open)
+    shift
+    require_server
+    xdg-open "$(view_url "${1:-}")" >/dev/null 2>&1 &
+    ;;
+  publish)
+    shift
+    cmd_publish "$@"
+    ;;
+  init)
+    shift
+    require_server
+    run_app init "$@"
+    ;;
+  share)
+    shift
+    require_server
+    run_app share "$@"
+    ;;
+  events)
+    shift
+    require_server
+    run_app events "$@"
+    ;;
+  admin)
+    shift
+    require_server
+    run_app admin "$@"
+    ;;
+  alias)
+    shift
+    require_server
+    run_app alias "$@"
+    ;;
+  move)
+    shift
+    require_server
+    run_app move "$@"
+    ;;
+  tags)
+    shift
+    require_server
+    run_app tags "$@"
+    ;;
+  previews)
+    shift
+    require_server
+    run_app previews "$@"
+    ;;
+  lifecycle)
+    shift
+    require_server
+    run_app lifecycle "$@"
+    ;;
+  lost)
+    shift
+    require_server
+    run_app lost "$@"
+    ;;
+  ranking)
+    shift
+    require_server
+    run_app ranking "$@"
+    ;;
+  site)
+    shift
+    cmd_site "$@"
+    ;;
+  mermaid-check)
+    shift
+    require_server
+    run_app mermaid-check "$@"
+    ;;
+  serve)
+    shift
+    cmd_serve "$@"
+    ;;
+  start)
+    cmd_start
+    ;;
+  stop)
+    cmd_stop
+    ;;
+  status)
+    cmd_status
+    ;;
+  proxy)
+    shift
+    case "${1:-}" in
+      build) shift; proxy_build "$@" ;;
+      start) proxy_start ;;
+      stop) proxy_stop ;;
+      status) proxy_status ;;
+      logs) docker logs --tail 100 "$PROXY_NAME" 2>&1 ;;
+      config) render_proxy_config ;;
+      check-config) proxy_check_config ;;
+      *) die "usage: lf proxy build|start|stop|status|logs|config|check-config" ;;
+    esac
+    ;;
+  auth)
+    shift
+    case "${1:-status}" in
+      status) auth_status ;;
+      enable)
+        shift
+        [[ $# -ge 1 ]] || die "usage: lf auth enable USER [--random]"
+        auth_write_user "$1" "${2:-}" 1
+        ;;
+      add)
+        shift
+        [[ $# -ge 1 ]] || die "usage: lf auth add USER [--random]"
+        auth_write_user "$1" "${2:-}" 0
+        ;;
+      disable) auth_disable ;;
+      *) die "usage: lf auth status|enable|add|disable" ;;
+    esac
+    ;;
+  tls)
+    shift
+    case "${1:-}" in
+      status) tls_status ;;
+      import) shift; tls_import "$@" ;;
+      *) die "usage: lf tls status|import CERT KEY" ;;
+    esac
+    ;;
+  ""|-h|--help|help)
+    usage
+    ;;
+  *)
+    die "unknown command: $1 (see 'lf --help')"
+    ;;
+esac

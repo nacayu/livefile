@@ -1,0 +1,34 @@
+template: tensor-lineage
+title: 节点采样中的形状谱系
+description: 示例说明 shape、mask 和 label 的同步变化，不是运行实测。
+evidence: illustrative
+dimensions:
+  - 样本轴
+  - 掩码
+  - 标签
+stages:
+  - id: input
+    label: 节点选择
+    operation: 读取一条记录
+    dimensions[0]: B
+    dimensions[1]: 有效节点
+    dimensions[2]: 当前节点答案
+  - id: rollout
+    label: 多次生成
+    operation: 同节点展开
+    dimensions[0]: B × G
+    dimensions[1]: 决策 token
+    dimensions[2]: 逐条预测
+  - id: score
+    label: 奖励与优势
+    operation: 组内归一
+    dimensions[0]: B × G
+    dimensions[1]: 有效决策位
+    dimensions[2]: 分组优势
+  - id: update
+    label: 策略更新
+    operation: 合并批次
+    kind: success
+    dimensions[0]: 批次求和
+    dimensions[1]: 全局分母
+    dimensions[2]: 不进入参数形状

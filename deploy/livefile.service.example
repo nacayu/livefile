@@ -1,0 +1,21 @@
+[Unit]
+Description=Livefile LAN document reader
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/livefile
+Environment=LIVEFILE_STATE_DIR=%h/.local/state/lan-document-delivery
+# Public base URL used for Host/Origin checks and generated links.
+# Replace with your approved domain, or leave unset for direct LAN access.
+# Must match LIVEFILE_BASE_PATH in ~/.config/livefile/env (the nginx prefix).
+Environment=LIVEFILE_BASE_PATH=
+Environment=LIVEFILE_PUBLIC_URL=https://your-host.example.com
+# Bind loopback when a reverse proxy terminates 80/443; otherwise use the LAN IP.
+ExecStart=/opt/livefile/.venv/bin/python /opt/livefile/server.py --db %h/.local/state/lan-document-delivery/hub.sqlite3 serve --host 127.0.0.1 --port 5191
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

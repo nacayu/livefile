@@ -1,0 +1,7 @@
+%%{init: {"flowchart": {"curve": "basis"}}}%%
+flowchart LR
+  A["输入"] --> B["校验"]
+  B --> C{"条件满足?"}
+  C -->|是| D["提交产物"]
+  C -->|否| E["保留现场"]
+  E -.-> A

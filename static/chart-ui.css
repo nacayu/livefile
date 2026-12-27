@@ -1,0 +1,71 @@
+.lf-chart-svg g[data-lf-series][aria-hidden="true"] { display: none; }
+.mermaid-diagram text[data-lf-outside] { visibility: hidden; }
+.mermaid-diagram[aria-roledescription="gantt"] text[id] { translate: var(--lf-task-offset, none); }
+.lf-chart-svg [data-lf-tip] { cursor: help; }
+.lf-chart-svg [data-lf-tip]:is(:hover, :focus-visible) {
+  outline: 2px solid var(--lf-text, #253852);
+  outline-offset: 2px;
+}
+.lf-chart-tip {
+  /* getBoundingClientRect uses viewport pixels, even with the reader's body zoom. */
+  zoom: calc(1 / var(--lf-content-zoom, 1));
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(24rem, 100vw - 12px);
+  overflow-wrap: anywhere;
+  border-radius: var(--lf-radius-sm, 6px);
+  padding: 6px 10px;
+  background: var(--lf-text, #253852);
+  color: var(--lf-surface, #fff);
+  font: 500 14px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lf-chart-tip::before,
+.lf-chart-tools > [data-lf-label]::before { content: attr(data-lf-label); }
+.lf-chart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-inline-start: auto;
+  color: var(--lf-text-muted, #54657d);
+  font: 500 13px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.lf-chart-tools > [role="status"] { margin-inline-end: 6px; overflow-wrap: anywhere; }
+.lf-chart-tools:has(+ .mermaid-block) { margin-top: 1.4em; }
+.lf-chart-tools + .mermaid-block { margin-top: .5em; }
+.lf-chart-tools > button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 3px 8px;
+  background: var(--lf-surface, #fff);
+  color: var(--lf-text, #253852);
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--lf-border, #dce3ea);
+  border-radius: var(--lf-radius-sm, 6px);
+}
+.lf-chart-tools > button:disabled { opacity: .45; cursor: default; }
+.lf-chart-tools > button:enabled:hover {
+  background: var(--lf-accent-soft, #e0edff);
+  border-color: var(--lf-accent, #3869ca);
+}
+.lf-chart-tools > button:focus-visible {
+  outline: 2px solid var(--lf-accent, #3869ca);
+  outline-offset: 1px;
+}
+@media (pointer: coarse) {
+  .lf-chart-tools > button { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 520px) {
+  .lf-chart-tools:has(+ .mermaid-block) > [role="status"] { flex-basis: 100%; text-align: right; }
+}
+@media print {
+  .lf-chart-tools, .lf-chart-tip { display: none; }
+}

@@ -1,0 +1,20 @@
+---
+config:
+  xyChart:
+    width: 780
+    height: 369
+    showDataLabel: true
+    xAxis: {"labelFontSize": 23}
+    yAxis: {"labelFontSize": 22}
+  themeCSS: |
+    .bar-plot-0 rect{fill:var(--lf-accent-soft,#cadff9);stroke:var(--lf-accent,#3869ca);stroke-width:1.5px;rx:6px}
+    .bar-plot-0 rect:last-of-type{fill:var(--lf-success-soft,#d2f0e2);stroke:var(--lf-success,#008253)}
+    .bar-plot-0 text{font-size:28px;font-weight:600}
+    .label text,.bar-plot-0 text{fill:var(--lf-text,#273959)}
+    .ticks path,.axis-line path,.axisl-line path{stroke:var(--lf-text-muted,#57708f)}
+---
+xychart-beta
+    accTitle: 示例数据，每轮 100 次检查中正确定位的次数
+    x-axis ["1 月 11 日", "1 月 12 日", "1 月 13 日"]
+    y-axis 0 --> 100
+    bar [78, 90, 96]

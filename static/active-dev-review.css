@@ -1,0 +1,61 @@
+/* Active Dev review dialog. Tokens only; no theme palette here. */
+.active-dev-review-dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--lf-border, #dbe1eb);
+  border-radius: var(--lf-radius-lg, 12px);
+  padding: 0;
+  background: var(--lf-surface, #fff);
+  color: var(--lf-text, #1f2937);
+  overflow: hidden;
+}
+.active-dev-review-dialog::backdrop { background: color-mix(in srgb, var(--lf-text, #14202b) 45%, transparent); }
+.active-dev-review-form {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+.active-dev-review-head h2 { margin: 0 0 4px; font-size: 20px; color: var(--lf-text, #1f2937); }
+.active-dev-review-head p { margin: 0 0 14px; color: var(--lf-text-muted, #71819a); font-size: 13px; }
+.active-dev-review-head .active-dev-review-hint {
+  margin: -6px 0 12px; padding: 7px 9px; border: 1px solid var(--lf-border, #e4e9f2);
+  border-radius: var(--lf-radius-sm, 6px); background: var(--lf-surface-subtle, #f7f9fc); color: var(--lf-text-muted, #5c6c84); font-size: 12px;
+}
+.active-dev-review-identity { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.active-dev-review-row { display: block; margin: 10px 0; font-size: 13px; color: var(--lf-text, #334862); }
+.active-dev-review-row input,
+.active-dev-review-row select,
+.active-dev-review-row textarea {
+  display: block; width: 100%; min-height: 40px; margin-top: 5px; padding: 8px 9px;
+  border: 1px solid var(--lf-border, #dce2eb); border-radius: var(--lf-radius-sm, 6px); font: inherit; font-size: 13px;
+  box-sizing: border-box; background: var(--lf-surface, #fff); color: var(--lf-text, #1f2937);
+}
+.active-dev-review-status { margin: 8px 0; color: var(--lf-text-muted, #52627a); font-size: 13px; }
+.active-dev-review-notice { min-height: 18px; color: var(--lf-danger, #a22b22); font-size: 12px; }
+.active-dev-review-actions {
+  display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  position: sticky; bottom: 0; margin-top: 10px; padding: 8px 0 4px;
+  border-top: 1px solid var(--lf-border, #edf0f4); background: var(--lf-surface, #fff);
+}
+.active-dev-review-actions button {
+  min-height: 40px;
+  border: 1px solid var(--lf-border, #dbe1eb);
+  border-radius: var(--lf-radius-sm, 6px);
+  padding: 7px 11px;
+  background: var(--lf-surface, #fff);
+  color: var(--lf-text, #304868);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.active-dev-review-actions button:focus-visible { outline: 2px solid var(--lf-accent, #4d7fe8); outline-offset: 2px; }
+.active-dev-review-actions button:disabled { opacity: .48; cursor: not-allowed; }
+.active-dev-review-actions .approve { background: var(--lf-success-soft, #edf9f0); border-color: var(--lf-border, #bfe6c8); color: var(--lf-success, #1f6b36); }
+.active-dev-review-actions .reject { background: var(--lf-danger-soft, #ffeceb); border-color: var(--lf-border, #f3c3c0); color: var(--lf-danger, #a22b22); }
+.active-dev-review-actions .cancel { color: var(--lf-text-muted, #6b7280); }
+@media (max-width: 560px) {
+  .active-dev-review-identity { grid-template-columns: 1fr; }
+  .active-dev-review-form { padding: 16px; }
+  .active-dev-review-actions button { flex: 1 1 auto; }
+}
